@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nord">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <title>Kyber</title>
+  <style>
+    /* =====================================================================
+       THEMES  (vars: --bg --sur --pan --brd --acc --ac2 --txt --mute
+                      --io-bg --io-in --io-out)
+    ===================================================================== */
+    html,[data-theme="dark"]      { --bg:#0d0d1a;--sur:#141428;--pan:#111122;--brd:#1e1e3a;--acc:#e94560;--ac2:#4d9fff;--txt:#cdd6f4;--mute:#6c7086;--io-bg:#090914;--io-in:#cdd6f4;--io-out:#a6e3a1; }
+    [data-theme="claude"]         { --bg:#180f2e;--sur:#231540;--pan:#1b1038;--brd:#2e1f52;--acc:#da7756;--ac2:#a78bfa;--txt:#e8dff5;--mute:#7c6898;--io-bg:#0f0820;--io-in:#e8dff5;--io-out:#c4b5fd; }
+    [data-theme="monokai"]        { --bg:#272822;--sur:#3e3d32;--pan:#1e1f1c;--brd:#49483e;--acc:#f92672;--ac2:#a6e22e;--txt:#f8f8f2;--mute:#75715e;--io-bg:#1a1b18;--io-in:#f8f8f2;--io-out:#a6e22e; }
+    [data-theme="light"]          { --bg:#f0f2f5;--sur:#ffffff;--pan:#e4e8ed;--brd:#cbd5e1;--acc:#dc2626;--ac2:#2563eb;--txt:#1e293b;--mute:#64748b;--io-bg:#f8fafc;--io-in:#1e293b;--io-out:#15803d; }
+    [data-theme="dracula"]        { --bg:#282a36;--sur:#343746;--pan:#21222c;--brd:#44475a;--acc:#ff79c6;--ac2:#8be9fd;--txt:#f8f8f2;--mute:#6272a4;--io-bg:#1e1f2b;--io-in:#f8f8f2;--io-out:#50fa7b; }
+    [data-theme="nord"]           { --bg:#2e3440;--sur:#3b4252;--pan:#252a33;--brd:#434c5e;--acc:#bf616a;--ac2:#88c0d0;--txt:#eceff4;--mute:#7b88a1;--io-bg:#232830;--io-in:#eceff4;--io-out:#a3be8c; }
+    [data-theme="gruvbox"]        { --bg:#282828;--sur:#32302f;--pan:#1d2021;--brd:#3c3836;--acc:#fb4934;--ac2:#b8bb26;--txt:#ebdbb2;--mute:#928374;--io-bg:#1d2021;--io-in:#ebdbb2;--io-out:#b8bb26; }
+    [data-theme="tokyo"]          { --bg:#1a1b2e;--sur:#16213e;--pan:#0f2444;--brd:#1f2b45;--acc:#f7768e;--ac2:#7aa2f7;--txt:#c0caf5;--mute:#565f89;--io-bg:#12131f;--io-in:#c0caf5;--io-out:#9ece6a; }
+    [data-theme="one-dark"]       { --bg:#282c34;--sur:#21252b;--pan:#1a1d23;--brd:#2c313a;--acc:#e06c75;--ac2:#61afef;--txt:#abb2bf;--mute:#5c6370;--io-bg:#1e2127;--io-in:#abb2bf;--io-out:#98c379; }
+    [data-theme="solarized"]      { --bg:#002b36;--sur:#073642;--pan:#00212b;--brd:#0a4a5c;--acc:#dc322f;--ac2:#268bd2;--txt:#93a1a1;--mute:#586e75;--io-bg:#001f29;--io-in:#93a1a1;--io-out:#859900; }
+    [data-theme="proton"]         { --bg:#1a1026;--sur:#241638;--pan:#1e1030;--brd:#362252;--acc:#8b5cf6;--ac2:#06b6d4;--txt:#e0d4f5;--mute:#7c6898;--io-bg:#130b1e;--io-in:#e0d4f5;--io-out:#34d399; }
+
+    /* =====================================================================
+       RESET & BASE
+    ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      background: var(--bg);
+      color: var(--txt);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* =====================================================================
+       HEADER
+    ===================================================================== */
+    header {
+      background: var(--sur);
+      border-bottom: 1px solid var(--brd);
+      height: 46px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .logo {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--acc);
+      user-select: none;
+    }
+    .h-sep { width: 1px; height: 22px; background: var(--brd); flex-shrink: 0; }
+    .h-spacer { flex: 1; }
+
+    /* settings button (modal triggered via openSettings()) */
+
+    /* header buttons */
+    .hbtn {
+      padding: 5px 10px;
+      border: 1px solid var(--brd);
+      background: var(--pan);
+      color: var(--ac2);
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 10px;
+      font-family: inherit;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: border-color .15s, background .15s;
+    }
+    .hbtn:hover { border-color: var(--ac2); background: var(--sur); }
+    .hbtn.ctf-btn {
+      color: var(--acc);
+      border-color: var(--acc);
+    }
+    .hbtn.ctf-btn:hover { background: var(--acc); color: #fff; }
+
+    /* =====================================================================
+       WORKSPACE
+    ===================================================================== */
+    .workspace { flex: 1; display: flex; min-height: 0; }
+
+    /* =====================================================================
+       OPS PANEL
+    ===================================================================== */
+    .ops-panel {
+      width: 230px; flex-shrink: 0;
+      background: var(--pan);
+      border-right: 1px solid var(--brd);
+      display: flex; flex-direction: column;
+    }
+    .ops-search { padding: 8px; border-bottom: 1px solid var(--brd); }
+    .ops-search input {
+      width: 100%; padding: 6px 8px;
+      background: var(--bg); border: 1px solid var(--brd);
+      color: var(--txt); border-radius: 3px;
+      font-family: inherit; font-size: 12px; outline: none;
+    }
+    .ops-search input:focus { border-color: var(--ac2); }
+    .ops-scroll { flex: 1; overflow-y: auto; }
+    .cat-head {
+      padding: 6px 10px;
+      background: var(--sur); color: var(--mute);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+      cursor: pointer; user-select: none;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--brd);
+    }
+    .cat-head:hover { color: var(--ac2); }
+    .cat-arrow { transition: transform .15s; display: inline-block; }
+    .cat-head.closed .cat-arrow { transform: rotate(-90deg); }
+    .cat-items.hidden { display: none; }
+    .op-item {
+      padding: 6px 16px;
+      cursor: pointer; color: var(--txt);
+      font-size: 12px; border-left: 2px solid transparent;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .op-item:hover { background: var(--sur); border-left-color: var(--acc); color: #fff; }
+
+    /* =====================================================================
+       RECIPE PANEL
+    ===================================================================== */
+    .recipe-panel {
+      width: 252px; flex-shrink: 0;
+      background: var(--bg);
+      border-right: 1px solid var(--brd);
+      display: flex; flex-direction: column;
+    }
+    .panel-hdr {
+      padding: 8px 12px;
+      background: var(--sur); border-bottom: 1px solid var(--brd);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--ac2);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-shrink: 0;
+    }
+    .panel-hdr .sub { color: var(--mute); font-size: 10px; text-transform: none; letter-spacing: 0; }
+    .recipe-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+    .recipe-empty { color: var(--mute); font-size: 11px; text-align: center; padding: 24px 10px; line-height: 1.7; }
+
+    .r-card {
+      background: var(--sur); border: 1px solid var(--brd);
+      border-radius: 4px; margin-bottom: 6px; overflow: hidden;
+    }
+    .r-card-head {
+      padding: 7px 10px;
+      background: var(--pan);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .r-card-name { color: var(--ac2); font-size: 12px; }
+    .r-card-del {
+      background: none; border: none; color: var(--acc);
+      cursor: pointer; font-size: 13px; padding: 0 3px;
+      opacity: .6; line-height: 1;
+    }
+    .r-card-del:hover { opacity: 1; }
+    .r-card-body { padding: 8px 10px; }
+    .a-label {
+      display: block; font-size: 10px; color: var(--mute);
+      margin-bottom: 3px; margin-top: 6px;
+    }
+    .a-label:first-child { margin-top: 0; }
+    .a-inp, .a-sel {
+      width: 100%; padding: 4px 6px;
+      background: var(--bg); border: 1px solid var(--brd);
+      color: var(--txt); border-radius: 3px;
+      font-family: inherit; font-size: 11px; outline: none;
+    }
+    .a-inp:focus, .a-sel:focus { border-color: var(--ac2); }
+
+    .recipe-foot {
+      padding: 8px; border-top: 1px solid var(--brd);
+      display: flex; gap: 6px; align-items: center; flex-shrink: 0;
+    }
+    .btn-bake {
+      flex: 1; padding: 7px; border: none; border-radius: 3px;
+      cursor: pointer; font-family: inherit;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+      background: var(--acc); color: #fff;
+    }
+    .btn-bake:hover { filter: brightness(1.1); }
+    .btn-clear {
+      padding: 7px 10px; border: 1px solid var(--brd);
+      background: var(--sur); color: var(--mute);
+      border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .btn-clear:hover { color: var(--txt); border-color: var(--mute); }
+    .auto-chk { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--mute); cursor: pointer; }
+
+    /* =====================================================================
+       IO PANEL
+    ===================================================================== */
+    .io-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .io-half { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .io-half + .io-half { border-top: 1px solid var(--brd); }
+
+    .io-area {
+      flex: 1; background: var(--io-bg); border: none;
+      padding: 10px 12px; resize: none; outline: none;
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 13px;
+    }
+    #inputArea  { color: var(--io-in); }
+    #outputArea { color: var(--io-out); }
+    .io-area::placeholder { color: var(--brd); }
+
+    .io-actions { display: flex; align-items: center; gap: 5px; }
+    .io-btn {
+      padding: 3px 7px; background: var(--pan);
+      border: 1px solid var(--brd); color: var(--ac2);
+      cursor: pointer; font-size: 10px; border-radius: 2px;
+      font-family: inherit; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .io-btn:hover { background: var(--sur); border-color: var(--ac2); }
+    .byte-cnt { font-size: 10px; color: var(--mute); }
+
+    /* =====================================================================
+       STATUS BAR
+    ===================================================================== */
+    .status-bar {
+      background: var(--sur); border-top: 1px solid var(--brd);
+      padding: 3px 14px; display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--mute); flex-shrink: 0;
+    }
+    .s-ok  { color: #a6e3a1; }
+    .s-err { color: var(--acc); }
+    .s-inf { color: var(--ac2); }
+
+    /* =====================================================================
+       SCROLLBARS
+    ===================================================================== */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--brd); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--mute); }
+
+    /* =====================================================================
+       CTF MODE OVERLAY
+    ===================================================================== */
+    .ctf-overlay {
+      display: none; position: fixed; inset: 46px 0 0 0;
+      background: rgba(0,0,0,.75);
+      z-index: 50; align-items: flex-start; justify-content: center;
+      padding: 20px;
+    }
+    .ctf-overlay.open { display: flex; }
+    .ctf-panel {
+      background: var(--pan); border: 1px solid var(--brd);
+      border-radius: 6px; width: 100%; max-width: 900px;
+      max-height: calc(100vh - 106px);
+      display: flex; flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .ctf-header {
+      padding: 12px 16px;
+      background: var(--sur); border-bottom: 1px solid var(--brd);
+      border-radius: 6px 6px 0 0;
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+    .ctf-header h2 {
+      font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--acc); flex: 1;
+    }
+    .ctf-header .ctf-desc { font-size: 11px; color: var(--mute); flex: 1; }
+    .ctf-close {
+      background: none; border: 1px solid var(--brd);
+      color: var(--mute); cursor: pointer; padding: 3px 9px;
+      border-radius: 3px; font-family: inherit; font-size: 11px;
+    }
+    .ctf-close:hover { color: var(--txt); border-color: var(--mute); }
+
+    .ctf-input-row {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--brd);
+      display: flex; gap: 8px; align-items: flex-start; flex-shrink: 0;
+    }
+    .ctf-input-row textarea {
+      flex: 1; height: 72px;
+      background: var(--bg); border: 1px solid var(--brd);
+      color: var(--io-in); border-radius: 3px; padding: 8px;
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 12px;
+      outline: none; resize: none;
+    }
+    .ctf-input-row textarea:focus { border-color: var(--ac2); }
+    .ctf-analyze-btn {
+      padding: 8px 18px;
+      background: var(--acc); border: none; color: #fff;
+      border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 1px;
+      align-self: stretch;
+    }
+    .ctf-analyze-btn:hover { filter: brightness(1.1); }
+
+    .ctf-results {
+      flex: 1; overflow-y: auto; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .ctf-empty { color: var(--mute); font-size: 12px; text-align: center; padding: 30px; line-height: 1.8; }
+
+    .ctf-card {
+      background: var(--sur); border: 1px solid var(--brd);
+      border-radius: 4px; overflow: hidden;
+    }
+    .ctf-card-head {
+      padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg);
+    }
+    .ctf-method { font-size: 12px; color: var(--txt); flex: 1; font-weight: bold; }
+    .ctf-cat {
+      font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
+      padding: 2px 6px; border-radius: 2px;
+    }
+    .ctf-cat.decode  { background: #1e3a5f; color: var(--ac2); }
+    .ctf-cat.cipher  { background: #3d1a24; color: var(--acc); }
+    .ctf-cat.string  { background: #2a3a1a; color: #a6e3a1; }
+    .ctf-cat.chained { background: #2d2a1a; color: #f9e2af; }
+    [data-theme="light"] .ctf-cat.decode  { background: #dbeafe; color: #1d4ed8; }
+    [data-theme="light"] .ctf-cat.cipher  { background: #fee2e2; color: #dc2626; }
+    [data-theme="light"] .ctf-cat.string  { background: #dcfce7; color: #15803d; }
+    [data-theme="light"] .ctf-cat.chained { background: #fef9c3; color: #a16207; }
+
+    .ctf-conf-wrap { display: flex; align-items: center; gap: 6px; }
+    .ctf-conf-bar  { width: 60px; height: 4px; background: var(--brd); border-radius: 2px; overflow: hidden; }
+    .ctf-conf-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+    .ctf-conf-num  { font-size: 10px; color: var(--mute); width: 32px; text-align: right; }
+
+    .ctf-card-body { padding: 8px 12px; }
+    .ctf-preview {
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 11px;
+      color: var(--io-out); background: var(--io-bg);
+      padding: 7px 9px; border-radius: 3px; white-space: pre-wrap;
+      word-break: break-all; max-height: 80px; overflow: hidden;
+      position: relative;
+    }
+    .ctf-preview.expanded { max-height: none; }
+    .ctf-card-foot {
+      padding: 7px 12px;
+      display: flex; gap: 6px; border-top: 1px solid var(--brd);
+    }
+    .ctf-use-btn {
+      padding: 4px 10px;
+      background: var(--ac2); border: none; color: var(--bg);
+      border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-size: 10px;
+      text-transform: uppercase; letter-spacing: .8px;
+    }
+    .ctf-use-btn:hover { filter: brightness(1.1); }
+    .ctf-expand-btn {
+      padding: 4px 10px;
+      background: var(--pan); border: 1px solid var(--brd); color: var(--mute);
+      border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-size: 10px;
+      text-transform: uppercase; letter-spacing: .8px;
+    }
+    .ctf-expand-btn:hover { color: var(--txt); border-color: var(--mute); }
+
+    /* =====================================================================
+       IMPORT MODAL
+    ===================================================================== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.7); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--pan); border: 1px solid var(--brd);
+      border-radius: 6px; padding: 20px; width: 460px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal h3 { color: var(--ac2); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .modal textarea {
+      background: var(--bg); border: 1px solid var(--brd); color: var(--txt);
+      border-radius: 3px; padding: 8px;
+      font-family: inherit; font-size: 12px; resize: none; min-height: 180px; outline: none;
+    }
+    .modal textarea:focus { border-color: var(--ac2); }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    .modal-btns button {
+      padding: 7px 16px; border-radius: 3px; cursor: pointer;
+      font-family: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .modal-ok  { background: var(--acc); border: none; color: #fff; }
+    .modal-ok:hover { filter: brightness(1.1); }
+    .modal-cancel { background: var(--sur); border: 1px solid var(--brd); color: var(--mute); }
+    .modal-cancel:hover { color: var(--txt); }
+    /* =====================================================================
+       SETTINGS MODAL
+    ===================================================================== */
+    .settings-modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.78); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .settings-modal-bg.open { display: flex; }
+    .settings-modal {
+      background: var(--pan); border: 1px solid var(--brd);
+      border-radius: 8px; width: min(92vw, 720px);
+      max-height: min(92vh, 600px);
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0,0,0,.6); overflow: hidden;
+    }
+    .settings-modal-head {
+      background: var(--sur); border-bottom: 1px solid var(--brd);
+      padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .settings-modal-head > span { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--ac2); }
+    .settings-close-btn {
+      background: none; border: 1px solid var(--brd); color: var(--mute);
+      cursor: pointer; padding: 3px 9px; border-radius: 3px;
+      font-family: inherit; font-size: 11px;
+    }
+    .settings-close-btn:hover { color: var(--txt); border-color: var(--mute); }
+    .settings-modal-body { display: flex; flex: 1; min-height: 0; }
+    .settings-sidebar {
+      width: 140px; flex-shrink: 0;
+      background: var(--bg); border-right: 1px solid var(--brd);
+      padding: 8px 0; overflow-y: auto;
+    }
+    .settings-tab {
+      padding: 10px 16px; cursor: pointer;
+      font-size: 11px; color: var(--mute);
+      border-left: 2px solid transparent; letter-spacing: .5px; transition: all .12s;
+    }
+    .settings-tab:hover { color: var(--txt); background: var(--sur); }
+    .settings-tab.active { color: var(--acc); border-left-color: var(--acc); background: var(--sur); }
+    .settings-content { flex: 1; overflow-y: auto; padding: 16px; }
+    .settings-pane { display: block; }
+    .settings-pane.hidden { display: none; }
+    .settings-group { margin-bottom: 22px; }
+    .settings-group-title {
+      font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--mute); margin-bottom: 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--brd);
+    }
+    /* Theme grid */
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+    .theme-card {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; cursor: pointer;
+      border: 1px solid var(--brd); border-radius: 4px;
+      background: var(--bg); transition: all .1s;
+    }
+    .theme-card:hover { border-color: var(--ac2); }
+    .theme-card.active { border-color: var(--acc); background: var(--sur); }
+    .theme-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .theme-name { font-size: 11px; color: var(--txt); }
+    /* Accent presets */
+    .accent-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .accent-swatch {
+      width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: all .12s;
+    }
+    .accent-swatch:hover { transform: scale(1.2); }
+    .accent-swatch.active { border-color: var(--txt); }
+    .accent-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--mute); flex-wrap: wrap; }
+    .accent-row input[type=color] {
+      width: 32px; height: 24px; border: 1px solid var(--brd);
+      background: none; border-radius: 3px; cursor: pointer; padding: 1px;
+    }
+    /* Font size slider */
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--mute); }
+    .slider-row input[type=range] { flex: 1; accent-color: var(--acc); cursor: pointer; }
+    #fontSizeVal { color: var(--txt); font-weight: bold; min-width: 18px; }
+    /* Font family */
+    .font-opts { display: flex; flex-direction: column; gap: 4px; }
+    .font-opt {
+      padding: 7px 10px; cursor: pointer;
+      border: 1px solid var(--brd); border-radius: 4px;
+      background: var(--bg); font-size: 12px; color: var(--txt); transition: all .1s;
+    }
+    .font-opt:hover { border-color: var(--ac2); }
+    .font-opt.active { border-color: var(--acc); background: var(--sur); }
+    /* Toggle switch */
+    .toggle-row {
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; font-size: 11px; color: var(--txt); user-select: none; margin-bottom: 8px;
+    }
+    .toggle-row input[type=checkbox] { display: none; }
+    .toggle-slider {
+      width: 36px; height: 20px; border-radius: 10px;
+      background: var(--brd); position: relative; flex-shrink: 0; transition: background .2s;
+    }
+    .toggle-slider::after {
+      content: ''; position: absolute; width: 14px; height: 14px;
+      border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .2s;
+    }
+    .toggle-row input:checked + .toggle-slider { background: var(--acc); }
+    .toggle-row input:checked + .toggle-slider::after { left: 19px; }
+    /* Layout picker */
+    .layout-opts { display: flex; gap: 10px; }
+    .layout-opt {
+      flex: 1; padding: 14px 10px; border: 1px solid var(--brd);
+      border-radius: 4px; background: var(--bg); cursor: pointer;
+      text-align: center; font-size: 10px; color: var(--mute);
+      transition: all .1s; line-height: 1.7;
+    }
+    .layout-opt:hover { border-color: var(--ac2); color: var(--txt); }
+    .layout-opt.active { border-color: var(--acc); color: var(--acc); background: var(--sur); }
+    .layout-icon { font-size: 24px; margin-bottom: 5px; }
+    /* IO side-by-side mode */
+    .io-panel.side-mode { flex-direction: row !important; }
+    .io-panel.side-mode .io-half + .io-half { border-top: none; border-left: 1px solid var(--brd); }
+    /* About text */
+    .about-text {
+      font-size: 11px; color: var(--mute); line-height: 2.1;
+      background: var(--bg); border: 1px solid var(--brd);
+      border-radius: 4px; padding: 12px;
+    }
+    .about-text strong { color: var(--txt); }
+
+    /* =====================================================================
+       MOBILE NAV BAR
+    ===================================================================== */
+    .mobile-nav {
+      display: none; background: var(--sur); border-top: 1px solid var(--brd);
+      flex-shrink: 0;
+    }
+    .mobile-nav-btn {
+      flex: 1; background: none; border: none; border-right: 1px solid var(--brd);
+      color: var(--mute); cursor: pointer; padding: 8px 0;
+      font-family: inherit; font-size: 9px; text-transform: uppercase;
+      letter-spacing: .8px; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; transition: all .12s;
+    }
+    .mobile-nav-btn:last-child { border-right: none; }
+    .mobile-nav-btn .nav-icon { font-size: 17px; line-height: 1; }
+    .mobile-nav-btn.active { color: var(--acc); }
+    .mobile-nav-btn:hover { color: var(--txt); background: rgba(255,255,255,.03); }
+
+    /* =====================================================================
+       MOBILE RESPONSIVE
+    ===================================================================== */
+    @media (max-width: 768px) {
+      body { font-size: 14px; }
+      header { padding: 0 10px; gap: 4px; }
+      /* Workspace: panels show one at a time */
+      .workspace { position: relative; overflow: hidden; }
+      .ops-panel { position: absolute; inset: 0; width: 100% !important; border-right: none; display: none; }
+      .recipe-panel { position: absolute; inset: 0; width: 100% !important; border-right: none; display: none; }
+      .io-panel { position: absolute; inset: 0; width: 100% !important; display: none; }
+      .ops-panel.mobile-active,
+      .recipe-panel.mobile-active,
+      .io-panel.mobile-active { display: flex; }
+      /* IO always stacked on mobile regardless of layout setting */
+      .io-panel, .io-panel.side-mode { flex-direction: column !important; }
+      .io-panel.side-mode .io-half + .io-half { border-left: none; border-top: 1px solid var(--brd); }
+      /* Show mobile nav, hide desktop status bar */
+      .mobile-nav { display: flex; }
+      .status-bar { display: none; }
+      /* Touch-friendly targets */
+      .io-area { padding: 12px; font-size: 14px; }
+      .io-btn { padding: 6px 10px; font-size: 11px; }
+      .op-item { padding: 10px 16px; font-size: 13px; }
+      .cat-head { padding: 9px 10px; }
+      .r-card-head { padding: 10px 12px; }
+      .btn-bake, .btn-clear { padding: 10px; }
+      /* Settings modal full-screen on mobile */
+      .settings-modal {
+        width: 100vw; max-width: 100vw;
+        height: 100dvh; max-height: 100dvh;
+        border-radius: 0; border: none;
+      }
+      .settings-modal-body { flex-direction: column; }
+      .settings-sidebar {
+        width: 100%; border-right: none; border-bottom: 1px solid var(--brd);
+        display: flex; flex-direction: row; padding: 0; overflow-x: auto; flex-shrink: 0;
+      }
+      .settings-tab { padding: 10px 16px; border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+      .settings-tab.active { border-left: none; border-bottom-color: var(--acc); background: transparent; }
+      /* CTF panel full-screen on mobile */
+      .ctf-overlay { padding: 0; inset: 0; }
+      .ctf-panel { border-radius: 0; border: none; max-height: 100dvh; height: 100dvh; }
+      /* Import modal full-screen on mobile */
+      .modal { width: 100vw; min-height: 100dvh; border-radius: 0; padding: 16px; }
+      /* Theme grid tighter on mobile */
+      .theme-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .logo { font-size: 14px; letter-spacing: 2px; }
+      .hbtn { font-size: 8px; padding: 4px 6px; letter-spacing: 0; }
+      .h-sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">KYBER</div>
+  <div class="h-spacer"></div>
+  <button class="hbtn ctf-btn" onclick="openCTF()">CTF Mode</button>
+  <button class="hbtn" onclick="exportRecipe()">Export</button>
+  <button class="hbtn" onclick="openImport()">Import</button>
+  <div class="h-sep"></div>
+  <button class="hbtn settings-btn" onclick="openSettings()">&#9881; Settings</button>
+</header>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+
+  <!-- OPERATIONS -->
+  <div class="ops-panel">
+    <div class="ops-search">
+      <input id="searchInput" type="text" placeholder="Search operations..."
+             oninput="filterOps(this.value)" autocomplete="off">
+    </div>
+    <div class="ops-scroll" id="opsList"></div>
+  </div>
+
+  <!-- RECIPE -->
+  <div class="recipe-panel">
+    <div class="panel-hdr">
+      Recipe
+      <span class="sub" id="recipeCount">0 ops</span>
+    </div>
+    <div class="recipe-scroll" id="recipeList">
+      <div class="recipe-empty">Click an operation to add it here, then press Bake.</div>
+    </div>
+    <div class="recipe-foot">
+      <label class="auto-chk" title="Re-run on every keystroke">
+        <input type="checkbox" id="autoRun" onchange="onAutoChange()"> Auto
+      </label>
+      <button class="btn-clear" onclick="clearRecipe()">Clear</button>
+      <button class="btn-bake"  onclick="runRecipe()">Bake</button>
+    </div>
+  </div>
+
+  <!-- IO -->
+  <div class="io-panel">
+    <div class="io-half">
+      <div class="panel-hdr">
+        Input
+        <div class="io-actions">
+          <button class="io-btn" onclick="clearInput()">Clear</button>
+          <button class="io-btn" onclick="loadFile()">Load</button>
+          <button class="io-btn" onclick="swapIO()">Swap</button>
+          <span class="byte-cnt" id="inCount">0 B</span>
+        </div>
+      </div>
+      <textarea class="io-area" id="inputArea"
+        placeholder="Paste or type input here..."
+        oninput="onInput()"></textarea>
+    </div>
+    <div class="io-half">
+      <div class="panel-hdr">
+        Output
+        <div class="io-actions">
+          <button class="io-btn" onclick="copyOutput()">Copy</button>
+          <button class="io-btn" onclick="useAsInput()">Use as Input</button>
+          <button class="io-btn" onclick="saveOutput()">Save</button>
+          <span class="byte-cnt" id="outCount">0 B</span>
+        </div>
+      </div>
+      <textarea class="io-area" id="outputArea" readonly
+        placeholder="Output will appear here..."></textarea>
+    </div>
+  </div>
+
+</div><!-- workspace -->
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span id="statusMsg" class="s-ok">Ready</span>
+  <span>Kyber v2.0 &nbsp;|&nbsp; Ctrl+Enter Bake &nbsp;|&nbsp; Ctrl+F Search</span>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-btn active" data-panel="ops" onclick="showMobilePanel('ops')">
+    <span class="nav-icon">&#9776;</span>
+    <span>Ops</span>
+  </button>
+  <button class="mobile-nav-btn" data-panel="recipe" onclick="showMobilePanel('recipe')">
+    <span class="nav-icon">&#9879;</span>
+    <span>Recipe</span>
+  </button>
+  <button class="mobile-nav-btn" data-panel="io" onclick="showMobilePanel('io')">
+    <span class="nav-icon">&#9000;</span>
+    <span>IO</span>
+  </button>
+</nav>
+
+<!-- CTF MODE OVERLAY -->
+<div class="ctf-overlay" id="ctfOverlay">
+  <div class="ctf-panel">
+    <div class="ctf-header">
+      <h2>CTF Mode &mdash; Auto Decoder</h2>
+      <span class="ctf-desc">Paste encoded / cipher text and let Kyber identify it.</span>
+      <button class="ctf-close" onclick="closeCTF()">Close</button>
+    </div>
+    <div class="ctf-input-row">
+      <textarea id="ctfInput" placeholder="Paste ciphertext, encoded data, or anything suspicious..."></textarea>
+      <button class="ctf-analyze-btn" onclick="runCTF()">Analyze</button>
+    </div>
+    <div class="ctf-results" id="ctfResults">
+      <div class="ctf-empty">Enter text above and click Analyze.<br>Kyber will attempt all known encodings and ciphers automatically.</div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-bg" id="importModal">
+  <div class="modal">
+    <h3>Import Recipe (JSON)</h3>
+    <textarea id="importText" placeholder='[{"op":"Base64 Encode","args":{}}, ...]'></textarea>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeImport()">Cancel</button>
+      <button class="modal-ok"     onclick="doImport()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="settings-modal-bg" id="settingsModal" onclick="onSettingsBgClick(event)">
+  <div class="settings-modal">
+    <div class="settings-modal-head">
+      <span>&#9881; Settings</span>
+      <button class="settings-close-btn" onclick="closeSettings()">&#x2715; Close</button>
+    </div>
+    <div class="settings-modal-body">
+      <div class="settings-sidebar">
+        <div class="settings-tab active" data-tab="appearance" onclick="switchSettingsTab('appearance')">Appearance</div>
+        <div class="settings-tab" data-tab="interface" onclick="switchSettingsTab('interface')">Interface</div>
+        <div class="settings-tab" data-tab="behaviour" onclick="switchSettingsTab('behaviour')">Behaviour</div>
+      </div>
+      <div class="settings-content">
+
+        <!-- ── APPEARANCE ── -->
+        <div class="settings-pane" id="tab-appearance">
+          <div class="settings-group">
+            <div class="settings-group-title">Theme</div>
+            <div id="themeGrid" class="theme-grid"></div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-group-title">Accent Color Override</div>
+            <div class="accent-presets" id="accentPresets"></div>
+            <div class="accent-row">
+              <label>Custom:</label>
+              <input type="color" id="accentCustom" oninput="setAccentColor(this.value)">
+              <button class="hbtn" style="font-size:9px;padding:3px 7px" onclick="resetAccent()">Reset</button>
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-group-title">Font Size</div>
+            <div class="slider-row">
+              <input type="range" id="fontSizeSlider" min="10" max="20" step="1" value="13" oninput="setFontSize(this.value)">
+              <span id="fontSizeVal">13</span>px
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-group-title">Font Family</div>
+            <div class="font-opts" id="fontOpts"></div>
+          </div>
+        </div>
+
+        <!-- ── INTERFACE ── -->
+        <div class="settings-pane hidden" id="tab-interface">
+          <div class="settings-group">
+            <div class="settings-group-title">IO Layout</div>
+            <div class="layout-opts">
+              <div class="layout-opt active" id="layout-split" onclick="setLayout('split')">
+                <div class="layout-icon">&#x2A75;</div>
+                <div>Split (Top / Bottom)</div>
+              </div>
+              <div class="layout-opt" id="layout-side" onclick="setLayout('side')">
+                <div class="layout-icon">&#x25A7;</div>
+                <div>Side by Side</div>
+              </div>
+            </div>
+          </div>
+          <div class="settings-group">
+            <div class="settings-group-title">Panels</div>
+            <label class="toggle-row">
+              <input type="checkbox" id="statusBarToggle" checked onchange="toggleStatusBar(this.checked)">
+              <span class="toggle-slider"></span>
+              Show status bar
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="lineWrapToggle" onchange="toggleLineWrap(this.checked)">
+              <span class="toggle-slider"></span>
+              Word-wrap IO areas
+            </label>
+          </div>
+        </div>
+
+        <!-- ── BEHAVIOUR ── -->
+        <div class="settings-pane hidden" id="tab-behaviour">
+          <div class="settings-group">
+            <div class="settings-group-title">Auto-Bake</div>
+            <label class="toggle-row">
+              <input type="checkbox" id="settingsAutoRun" onchange="syncAutoRun(this.checked)">
+              <span class="toggle-slider"></span>
+              Re-run recipe on every keystroke
+            </label>
+          </div>
+          <div class="settings-group">
+            <div class="settings-group-title">About Kyber</div>
+            <div class="about-text">
+              <strong>Kyber v2.0</strong><br>
+              A CyberChef-inspired encoding &amp; cipher toolkit.<br>
+              Runs fully in-browser &mdash; no data leaves your device.<br>
+              <br>
+              <strong>Keyboard Shortcuts</strong><br>
+              Ctrl+Enter &mdash; Bake recipe<br>
+              Ctrl+F &mdash; Search operations<br>
+              Esc &mdash; Close panels
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" style="display:none" onchange="handleFile(this)">
+
+<script>
+// =========================================================================
+//  THEMES
+// =========================================================================
+const THEMES = {
+  'dark':      { color: '#e94560', label: 'Kyber Dark' },
+  'claude':    { color: '#a78bfa', label: 'Claude' },
+  'monokai':   { color: '#a6e22e', label: 'Monokai' },
+  'proton':    { color: '#8b5cf6', label: 'Proton' },
+  'light':     { color: '#2563eb', label: 'Light' },
+  'dracula':   { color: '#ff79c6', label: 'Dracula' },
+  'nord':      { color: '#88c0d0', label: 'Nord' },
+  'gruvbox':   { color: '#fb4934', label: 'Gruvbox' },
+  'tokyo':     { color: '#7aa2f7', label: 'Tokyo Night' },
+  'one-dark':  { color: '#61afef', label: 'One Dark' },
+  'solarized': { color: '#268bd2', label: 'Solarized' },
+};
+
+// =========================================================================
+//  SETTINGS SYSTEM
+// =========================================================================
+const SETTINGS = {
+  theme: 'nord', accentColor: null,
+  fontSize: 13, fontFamily: 'JetBrains Mono',
+  layout: 'split', statusBar: true, lineWrap: false, autoRun: false,
+};
+
+const FONT_FAMILIES = [
+  { id: 'JetBrains Mono', label: 'JetBrains Mono (default)' },
+  { id: 'Cascadia Code',  label: 'Cascadia Code' },
+  { id: 'Fira Code',      label: 'Fira Code' },
+  { id: 'Consolas',       label: 'Consolas' },
+  { id: 'monospace',      label: 'System Monospace' },
+];
+
+const ACCENT_PRESETS = [
+  '#e94560','#f92672','#ff79c6','#bf616a','#fb4934',
+  '#8b5cf6','#a78bfa','#7aa2f7','#88c0d0','#61afef',
+  '#a6e22e','#50fa7b','#f9e2af',
+];
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('kyber-settings') || '{}');
+    Object.assign(SETTINGS, s);
+  } catch {}
+  // Migrate old theme-only key
+  const oldTheme = localStorage.getItem('kyber-theme');
+  if (oldTheme && THEMES[oldTheme] && !localStorage.getItem('kyber-settings'))
+    SETTINGS.theme = oldTheme;
+}
+
+function saveSettings() {
+  localStorage.setItem('kyber-settings', JSON.stringify(SETTINGS));
+}
+
+function applySettings() {
+  document.documentElement.dataset.theme = SETTINGS.theme;
+  if (SETTINGS.accentColor) document.documentElement.style.setProperty('--acc', SETTINGS.accentColor);
+  else document.documentElement.style.removeProperty('--acc');
+  document.body.style.fontSize = SETTINGS.fontSize + 'px';
+  const ff = "'" + SETTINGS.fontFamily + "', monospace";
+  document.body.style.fontFamily = ff;
+  document.querySelectorAll('.io-area').forEach(el => {
+    el.style.fontFamily = ff;
+    el.style.whiteSpace = SETTINGS.lineWrap ? 'pre-wrap' : 'pre';
+    el.style.overflowWrap = SETTINGS.lineWrap ? 'break-word' : '';
+  });
+  const sb = document.querySelector('.status-bar');
+  if (sb) sb.style.display = SETTINGS.statusBar ? '' : 'none';
+  const ioPanel = document.querySelector('.io-panel');
+  if (ioPanel) ioPanel.classList.toggle('side-mode', SETTINGS.layout === 'side');
+  const arCb = document.getElementById('autoRun');
+  if (arCb) arCb.checked = SETTINGS.autoRun;
+}
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('open');
+  renderSettingsUI();
+}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+function onSettingsBgClick(e) { if (e.target === e.currentTarget) closeSettings(); }
+
+function switchSettingsTab(tab) {
+  document.querySelectorAll('.settings-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+}
+
+function renderSettingsUI() {
+  // Theme grid
+  const cur = SETTINGS.theme;
+  document.getElementById('themeGrid').innerHTML =
+    Object.entries(THEMES).map(([id, t]) =>
+      `<div class="theme-card ${id===cur?'active':''}" onclick="applyTheme('${id}')">
+        <span class="theme-dot" style="background:${t.color}"></span>
+        <span class="theme-name">${esc(t.label)}</span>
+      </div>`
+    ).join('');
+  // Accent swatches
+  const curAcc = SETTINGS.accentColor;
+  document.getElementById('accentPresets').innerHTML =
+    ACCENT_PRESETS.map(c =>
+      `<div class="accent-swatch ${curAcc===c?'active':''}" style="background:${c}" onclick="setAccentColor('${c}')" title="${c}"></div>`
+    ).join('');
+  const accInput = document.getElementById('accentCustom');
+  if (accInput && curAcc) accInput.value = curAcc;
+  // Font size
+  const fsSl = document.getElementById('fontSizeSlider');
+  const fsVal = document.getElementById('fontSizeVal');
+  if (fsSl) fsSl.value = SETTINGS.fontSize;
+  if (fsVal) fsVal.textContent = SETTINGS.fontSize;
+  // Font family
+  document.getElementById('fontOpts').innerHTML =
+    FONT_FAMILIES.map(f =>
+      `<div class="font-opt ${SETTINGS.fontFamily===f.id?'active':''}" style="font-family:'${f.id}',monospace" onclick="setFontFamily('${esc(f.id)}')">
+        ${esc(f.label)}
+      </div>`
+    ).join('');
+  // Layout
+  document.getElementById('layout-split')?.classList.toggle('active', SETTINGS.layout !== 'side');
+  document.getElementById('layout-side')?.classList.toggle('active', SETTINGS.layout === 'side');
+  // Toggles
+  const sbT = document.getElementById('statusBarToggle');
+  const lwT = document.getElementById('lineWrapToggle');
+  const sarT = document.getElementById('settingsAutoRun');
+  if (sbT) sbT.checked = SETTINGS.statusBar;
+  if (lwT) lwT.checked = SETTINGS.lineWrap;
+  if (sarT) sarT.checked = SETTINGS.autoRun;
+}
+
+function applyTheme(id) {
+  SETTINGS.theme = id; SETTINGS.accentColor = null;
+  saveSettings(); applySettings(); renderSettingsUI();
+}
+function setAccentColor(color) {
+  SETTINGS.accentColor = color;
+  saveSettings(); applySettings(); renderSettingsUI();
+}
+function resetAccent() {
+  SETTINGS.accentColor = null;
+  saveSettings(); applySettings(); renderSettingsUI();
+}
+function setFontSize(val) {
+  SETTINGS.fontSize = parseInt(val);
+  document.getElementById('fontSizeVal').textContent = val;
+  applySettings(); saveSettings();
+}
+function setFontFamily(family) {
+  SETTINGS.fontFamily = family; applySettings(); saveSettings(); renderSettingsUI();
+}
+function setLayout(layout) {
+  SETTINGS.layout = layout; applySettings(); saveSettings(); renderSettingsUI();
+}
+function toggleStatusBar(show) { SETTINGS.statusBar = show; applySettings(); saveSettings(); }
+function toggleLineWrap(wrap)   { SETTINGS.lineWrap = wrap; applySettings(); saveSettings(); }
+function syncAutoRun(checked) {
+  SETTINGS.autoRun = checked;
+  const cb = document.getElementById('autoRun');
+  if (cb) cb.checked = checked;
+  saveSettings();
+  if (checked) runRecipe();
+}
+
+// =========================================================================
+//  MOBILE PANEL NAV
+// =========================================================================
+let _mobilePanel = 'ops';
+function showMobilePanel(panel) {
+  _mobilePanel = panel;
+  const map = { ops: '.ops-panel', recipe: '.recipe-panel', io: '.io-panel' };
+  document.querySelectorAll('.ops-panel, .recipe-panel, .io-panel')
+    .forEach(p => p.classList.remove('mobile-active'));
+  document.querySelectorAll('.mobile-nav-btn')
+    .forEach(b => b.classList.toggle('active', b.dataset.panel === panel));
+  const el = document.querySelector(map[panel]);
+  if (el) el.classList.add('mobile-active');
+}
+
+// =========================================================================
+//  OPERATIONS
+// =========================================================================
+const OPS = {};
+
+function defOp(cat, name, fn, args, isAsync) {
+  if (!OPS[cat]) OPS[cat] = {};
+  OPS[cat][name] = { fn, args: args || [], async: !!isAsync };
+}
+
+// ---- Encoding ----
+defOp('Encoding', 'Base64 Encode', s => btoa(unescape(encodeURIComponent(s))));
+defOp('Encoding', 'Base64 Decode', s => {
+  try { return decodeURIComponent(escape(atob(s.trim()))); }
+  catch { throw new Error('Invalid Base64 input'); }
+});
+defOp('Encoding', 'Base64 URL Encode', s =>
+  btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')
+);
+defOp('Encoding', 'Base64 URL Decode', s => {
+  let t = s.trim().replace(/-/g,'+').replace(/_/g,'/');
+  while (t.length % 4) t += '=';
+  try { return decodeURIComponent(escape(atob(t))); }
+  catch { throw new Error('Invalid Base64 URL input'); }
+});
+defOp('Encoding', 'Base32 Encode', s => {
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bytes = [...new TextEncoder().encode(s)];
+  let bits = 0, val = 0, out = '';
+  for (const b of bytes) { val = (val << 8) | b; bits += 8; while (bits >= 5) { bits -= 5; out += alpha[(val >> bits) & 31]; } }
+  if (bits) out += alpha[(val << (5 - bits)) & 31];
+  while (out.length % 8) out += '=';
+  return out;
+});
+defOp('Encoding', 'Base32 Decode', s => {
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const clean = s.toUpperCase().replace(/=+$/, '').replace(/\s/g, '');
+  let bits = 0, val = 0;
+  const bytes = [];
+  for (const c of clean) {
+    const idx = alpha.indexOf(c);
+    if (idx < 0) throw new Error('Invalid Base32 character: ' + c);
+    val = (val << 5) | idx; bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((val >> bits) & 0xff); }
+  }
+  return new TextDecoder().decode(new Uint8Array(bytes));
+});
+defOp('Encoding', 'Hex Encode', (s, a) =>
+  [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2,'0')).join(a.sep ?? ' '),
+  [{name:'sep', label:'Separator', type:'text', default:' '}]
+);
+defOp('Encoding', 'Hex Decode', s => {
+  const hex = s.replace(/\s+/g,'');
+  if (hex.length % 2) throw new Error('Odd number of hex characters');
+  const bytes = [];
+  for (let i = 0; i < hex.length; i += 2) {
+    const n = parseInt(hex.substr(i,2), 16);
+    if (isNaN(n)) throw new Error('Invalid hex character at pos ' + i);
+    bytes.push(n);
+  }
+  return new TextDecoder().decode(new Uint8Array(bytes));
+});
+defOp('Encoding', 'URL Encode', (s, a) =>
+  a.full === 'true' ? encodeURIComponent(s) : encodeURI(s),
+  [{name:'full', label:'Encode all special chars', type:'select', options:['false','true'], default:'false'}]
+);
+defOp('Encoding', 'URL Decode', s => {
+  try { return decodeURIComponent(s); } catch { throw new Error('Malformed URL encoding'); }
+});
+defOp('Encoding', 'HTML Encode', s =>
+  s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+   .replace(/"/g,'&quot;').replace(/'/g,'&#39;')
+);
+defOp('Encoding', 'HTML Decode', s => {
+  const ta = document.createElement('textarea'); ta.innerHTML = s; return ta.value;
+});
+defOp('Encoding', 'Binary Encode', (s, a) =>
+  [...new TextEncoder().encode(s)].map(b => b.toString(2).padStart(8,'0')).join(a.sep ?? ' '),
+  [{name:'sep', label:'Separator', type:'text', default:' '}]
+);
+defOp('Encoding', 'Binary Decode', s => {
+  const parts = s.trim().split(/\s+/);
+  const bytes = parts.map((b, i) => {
+    const n = parseInt(b, 2);
+    if (isNaN(n) || n < 0 || n > 255) throw new Error('Invalid binary value at position ' + i);
+    return n;
+  });
+  return new TextDecoder().decode(new Uint8Array(bytes));
+});
+defOp('Encoding', 'Octal Encode', (s, a) =>
+  [...new TextEncoder().encode(s)].map(b => b.toString(8).padStart(3,'0')).join(a.sep ?? ' '),
+  [{name:'sep', label:'Separator', type:'text', default:' '}]
+);
+defOp('Encoding', 'Octal Decode', s => {
+  const parts = s.trim().split(/\s+/);
+  const bytes = parts.map((p, i) => {
+    const n = parseInt(p, 8);
+    if (isNaN(n) || n > 255) throw new Error('Invalid octal value at position ' + i);
+    return n;
+  });
+  return new TextDecoder().decode(new Uint8Array(bytes));
+});
+defOp('Encoding', 'Escape String', s =>
+  s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\r/g,'\\r')
+   .replace(/\t/g,'\\t').replace(/"/g,'\\"')
+);
+defOp('Encoding', 'Unescape String', s => {
+  try { return JSON.parse('"' + s.replace(/"/g, '\\"') + '"'); }
+  catch { throw new Error('Invalid escape sequence'); }
+});
+defOp('Encoding', 'Charcode to Hex', (s, a) => {
+  const radix = Math.max(2, Math.min(36, parseInt(a.radix) || 16));
+  return [...s].map(c => c.charCodeAt(0).toString(radix)).join(' ');
+}, [{name:'radix', label:'Radix (2-36)', type:'number', default:'16'}]);
+defOp('Encoding', 'Hex to Charcode', s =>
+  s.trim().split(/\s+/).map(h => String.fromCharCode(parseInt(h, 16))).join('')
+);
+defOp('Encoding', 'Text to Decimal', (s, a) =>
+  [...s].map(c => c.charCodeAt(0)).join(a.sep || ' '),
+  [{name:'sep', label:'Separator', type:'text', default:' '}]
+);
+defOp('Encoding', 'Decimal to Text', s =>
+  s.trim().split(/[\s,]+/).map(n => String.fromCharCode(parseInt(n))).join('')
+);
+defOp('Encoding', 'JWT Decode', s => {
+  const parts = s.trim().split('.');
+  if (parts.length !== 3) throw new Error('Invalid JWT (expected 3 dot-separated parts)');
+  try {
+    const dec = p => JSON.stringify(JSON.parse(atob(p.replace(/-/g,'+').replace(/_/g,'/'))), null, 2);
+    return '=== HEADER ===\n' + dec(parts[0]) + '\n\n=== PAYLOAD ===\n' + dec(parts[1]) + '\n\n=== SIGNATURE ===\n' + parts[2];
+  } catch(e) { throw new Error('Failed to decode JWT: ' + e.message); }
+});
+
+// ---- Cipher ----
+defOp('Cipher', 'ROT13', s =>
+  s.replace(/[a-zA-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + (c.toLowerCase() < 'n' ? 13 : -13)))
+);
+defOp('Cipher', 'ROT47', s =>
+  s.replace(/[!-~]/g, c => String.fromCharCode(((c.charCodeAt(0) - 33 + 47) % 94) + 33))
+);
+defOp('Cipher', 'Caesar Cipher', (s, a) => {
+  const n = ((parseInt(a.shift) || 0) % 26 + 26) % 26;
+  return s.replace(/[a-zA-Z]/g, c => {
+    const base = c >= 'a' ? 97 : 65;
+    return String.fromCharCode((c.charCodeAt(0) - base + n) % 26 + base);
+  });
+}, [{name:'shift', label:'Shift Amount', type:'number', default:'13'}]);
+defOp('Cipher', 'Atbash', s =>
+  s.replace(/[a-zA-Z]/g, c => {
+    const b = c >= 'a' ? 97 : 65;
+    return String.fromCharCode(25 - (c.charCodeAt(0) - b) + b);
+  })
+);
+defOp('Cipher', 'Vigenere Encode', (s, a) => {
+  const key = (a.key || 'key').replace(/[^a-zA-Z]/g,'').toUpperCase();
+  if (!key) throw new Error('Key must contain letters');
+  let ki = 0;
+  return s.replace(/[a-zA-Z]/g, c => {
+    const b = c >= 'a' ? 97 : 65;
+    return String.fromCharCode((c.charCodeAt(0) - b + key.charCodeAt(ki++ % key.length) - 65 + 26) % 26 + b);
+  });
+}, [{name:'key', label:'Key', type:'text', default:'key'}]);
+defOp('Cipher', 'Vigenere Decode', (s, a) => {
+  const key = (a.key || 'key').replace(/[^a-zA-Z]/g,'').toUpperCase();
+  if (!key) throw new Error('Key must contain letters');
+  let ki = 0;
+  return s.replace(/[a-zA-Z]/g, c => {
+    const b = c >= 'a' ? 97 : 65;
+    return String.fromCharCode((c.charCodeAt(0) - b - (key.charCodeAt(ki++ % key.length) - 65) + 26) % 26 + b);
+  });
+}, [{name:'key', label:'Key', type:'text', default:'key'}]);
+defOp('Cipher', 'XOR (byte key)', (s, a) => {
+  const key = parseInt(a.key) & 0xff;
+  return [...new TextEncoder().encode(s)].map(b => b ^ key).reduce((r, b) => r + String.fromCharCode(b), '');
+}, [{name:'key', label:'Key byte (0-255)', type:'number', default:'42'}]);
+defOp('Cipher', 'XOR (hex key)', (s, a) => {
+  const kh = (a.key || '00').replace(/\s+/g,'');
+  const kb = [];
+  for (let i = 0; i < kh.length; i += 2) kb.push(parseInt(kh.substr(i,2), 16));
+  if (!kb.length || kb.some(isNaN)) throw new Error('Invalid hex key');
+  return [...new TextEncoder().encode(s)].map((b, i) => b ^ kb[i % kb.length])
+    .map(b => b.toString(16).padStart(2,'0')).join(' ');
+}, [{name:'key', label:'Key (hex bytes)', type:'text', default:'deadbeef'}]);
+
+const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const ESROM = Object.fromEntries(Object.entries(MORSE).map(([k,v]) => [v,k]));
+defOp('Cipher', 'Morse Encode', s =>
+  s.toUpperCase().split('').map(c => c === ' ' ? ' / ' : (MORSE[c] || '?')).join(' ').replace(/ {2,}/g,' ')
+);
+defOp('Cipher', 'Morse Decode', s =>
+  s.trim().split(' / ').map(w => w.split(' ').map(t => ESROM[t] || '?').join('')).join(' ')
+);
+
+// -- Brute-force helpers --
+function _caesarShift(s, n) {
+  n = ((n % 26) + 26) % 26;
+  return s.replace(/[a-zA-Z]/g, c => {
+    const b = c >= 'a' ? 97 : 65;
+    return String.fromCharCode((c.charCodeAt(0) - b + n) % 26 + b);
+  });
+}
+function _englishScore(s) {
+  const freq = {e:12.7,t:9.1,a:8.2,o:7.5,i:7.0,n:6.7,s:6.3,h:6.1,r:6.0,d:4.3,l:4.0,c:2.8,u:2.8,m:2.4,w:2.4,f:2.2,g:2.0,y:2.0,p:1.9,b:1.5,v:1.0,k:0.8,j:0.15,x:0.15,q:0.10,z:0.07};
+  const lower = s.toLowerCase().replace(/[^a-z]/g, '');
+  if (!lower.length) return 0;
+  let score = 0;
+  for (const c of lower) score += freq[c] || 0;
+  return score / lower.length;
+}
+
+defOp('Cipher', 'ROT13 Brute Force', s => {
+  const results = [];
+  for (let i = 0; i < 26; i++) results.push(`Shift ${i.toString().padStart(2)}: ${_caesarShift(s, i)}`);
+  return results.join('\n');
+});
+defOp('Cipher', 'ROT47 Brute Force', s => {
+  const results = [];
+  for (let n = 0; n < 94; n++) {
+    const shifted = s.replace(/[!-~]/g, c => String.fromCharCode(((c.charCodeAt(0) - 33 + n) % 94) + 33));
+    results.push(`Shift ${n.toString().padStart(2)}: ${shifted}`);
+  }
+  return results.join('\n');
+});
+defOp('Cipher', 'Caesar Brute Force', s => {
+  const results = [];
+  let best = { shift: 0, score: 0, text: s };
+  for (let i = 0; i < 26; i++) {
+    const decoded = _caesarShift(s, i);
+    const score = _englishScore(decoded);
+    results.push(`Shift ${i.toString().padStart(2)}: ${decoded}`);
+    if (score > best.score) best = { shift: i, score, text: decoded };
+  }
+  return `=== Best guess: shift ${best.shift} (score ${best.score.toFixed(2)}) ===\n${best.text}\n\n=== All shifts ===\n${results.join('\n')}`;
+});
+defOp('Cipher', 'ROT8000', s => {
+  // ROT8000 is ROT13 for Unicode — rotates through assigned Unicode blocks
+  // Main blocks: Basic Latin letters + various Unicode letter ranges
+  const ranges = [
+    [0x0041, 0x005A], // A-Z
+    [0x0061, 0x007A], // a-z
+    [0x00C0, 0x00D6], [0x00D8, 0x00F6], [0x00F8, 0x024F], // Latin Extended
+    [0x0370, 0x0377], [0x037A, 0x037E], // Greek
+    [0x0391, 0x03A1], [0x03A3, 0x03A9], [0x03B1, 0x03C9], // Greek letters
+    [0x0400, 0x04FF], // Cyrillic
+    [0x0590, 0x05FF], // Hebrew
+    [0x0600, 0x06FF], // Arabic
+    [0x4E00, 0x9FFF], // CJK Unified
+  ];
+  const charMap = new Map();
+  for (const [start, end] of ranges) {
+    const len = end - start + 1;
+    const half = Math.floor(len / 2);
+    for (let i = 0; i < len; i++) {
+      const from = start + i;
+      const to = start + ((i + half) % len);
+      charMap.set(from, to);
+    }
+  }
+  return [...s].map(c => {
+    const cp = c.codePointAt(0);
+    return charMap.has(cp) ? String.fromCodePoint(charMap.get(cp)) : c;
+  }).join('');
+});
+defOp('Cipher', 'Affine Encode', (s, a) => {
+  const am = parseInt(a.a) || 5, b = parseInt(a.b) || 8;
+  if ([2,4,6,8,10,12,14,16,18,20,22,24,26].filter(v => 26 % v === 0).some(v => am % v === 0 && am !== 1))
+    throw new Error('a=' + am + ' is not coprime with 26. Valid a values: 1,3,5,7,9,11,15,17,19,21,23,25');
+  return s.replace(/[a-zA-Z]/g, c => {
+    const base = c >= 'a' ? 97 : 65;
+    return String.fromCharCode(((am * (c.charCodeAt(0) - base) + b) % 26) + base);
+  });
+}, [{name:'a', label:'a (multiplier)', type:'number', default:'5'}, {name:'b', label:'b (shift)', type:'number', default:'8'}]);
+defOp('Cipher', 'Affine Decode', (s, a) => {
+  const am = parseInt(a.a) || 5, b = parseInt(a.b) || 8;
+  // Find modular inverse of a mod 26
+  let aInv = 1;
+  for (let i = 1; i < 26; i++) { if ((am * i) % 26 === 1) { aInv = i; break; } }
+  if ((am * aInv) % 26 !== 1) throw new Error('a=' + am + ' has no modular inverse mod 26');
+  return s.replace(/[a-zA-Z]/g, c => {
+    const base = c >= 'a' ? 97 : 65;
+    return String.fromCharCode((((aInv * ((c.charCodeAt(0) - base) - b + 26 * 26)) % 26) + 26) % 26 + base);
+  });
+}, [{name:'a', label:'a (multiplier)', type:'number', default:'5'}, {name:'b', label:'b (shift)', type:'number', default:'8'}]);
+defOp('Cipher', 'Affine Brute Force', s => {
+  const coprimes = [1,3,5,7,9,11,15,17,19,21,23,25];
+  const results = [];
+  let best = { a: 1, b: 0, score: 0, text: '' };
+  for (const a of coprimes) {
+    let aInv = 1;
+    for (let i = 1; i < 26; i++) { if ((a * i) % 26 === 1) { aInv = i; break; } }
+    for (let b = 0; b < 26; b++) {
+      const decoded = s.replace(/[a-zA-Z]/g, c => {
+        const base = c >= 'a' ? 97 : 65;
+        return String.fromCharCode((((aInv * ((c.charCodeAt(0) - base) - b + 26 * 26)) % 26) + 26) % 26 + base);
+      });
+      const score = _englishScore(decoded);
+      if (score > best.score) best = { a, b, score, text: decoded };
+    }
+  }
+  // Show top result + all shifts for best 'a'
+  let aInv = 1;
+  for (let i = 1; i < 26; i++) { if ((best.a * i) % 26 === 1) { aInv = i; break; } }
+  for (let b = 0; b < 26; b++) {
+    const decoded = s.replace(/[a-zA-Z]/g, c => {
+      const base = c >= 'a' ? 97 : 65;
+      return String.fromCharCode((((aInv * ((c.charCodeAt(0) - base) - b + 26 * 26)) % 26) + 26) % 26 + base);
+    });
+    results.push(`a=${best.a} b=${b.toString().padStart(2)}: ${decoded}`);
+  }
+  return `=== Best guess: a=${best.a} b=${best.b} (score ${best.score.toFixed(2)}) ===\n${best.text}\n\n=== All shifts for a=${best.a} ===\n${results.join('\n')}`;
+});
+defOp('Cipher', 'Rail Fence Encode', (s, a) => {
+  const rails = Math.max(2, parseInt(a.rails) || 3);
+  const fence = Array.from({length: rails}, () => []);
+  let rail = 0, dir = 1;
+  for (const c of s) {
+    fence[rail].push(c);
+    if (rail === 0) dir = 1;
+    else if (rail === rails - 1) dir = -1;
+    rail += dir;
+  }
+  return fence.flat().join('');
+}, [{name:'rails', label:'Number of Rails', type:'number', default:'3'}]);
+defOp('Cipher', 'Rail Fence Decode', (s, a) => {
+  const rails = Math.max(2, parseInt(a.rails) || 3);
+  const n = s.length;
+  const pattern = [];
+  let rail = 0, dir = 1;
+  for (let i = 0; i < n; i++) {
+    pattern.push(rail);
+    if (rail === 0) dir = 1;
+    else if (rail === rails - 1) dir = -1;
+    rail += dir;
+  }
+  // Calculate length of each rail
+  const railLens = Array(rails).fill(0);
+  pattern.forEach(r => railLens[r]++);
+  // Split ciphertext into rails
+  const railTexts = [];
+  let pos = 0;
+  for (let r = 0; r < rails; r++) {
+    railTexts.push(s.slice(pos, pos + railLens[r]));
+    pos += railLens[r];
+  }
+  // Read off in zigzag order
+  const railIdx = Array(rails).fill(0);
+  let result = '';
+  for (let i = 0; i < n; i++) {
+    const r = pattern[i];
+    result += railTexts[r][railIdx[r]++];
+  }
+  return result;
+}, [{name:'rails', label:'Number of Rails', type:'number', default:'3'}]);
+defOp('Cipher', 'Rail Fence Brute Force', s => {
+  const results = [];
+  let best = { rails: 2, score: 0, text: '' };
+  for (let rails = 2; rails <= Math.min(20, s.length); rails++) {
+    const n = s.length;
+    const pattern = [];
+    let rail = 0, dir = 1;
+    for (let i = 0; i < n; i++) {
+      pattern.push(rail);
+      if (rail === 0) dir = 1;
+      else if (rail === rails - 1) dir = -1;
+      rail += dir;
+    }
+    const railLens = Array(rails).fill(0);
+    pattern.forEach(r => railLens[r]++);
+    const railTexts = [];
+    let pos = 0;
+    for (let r = 0; r < rails; r++) {
+      railTexts.push(s.slice(pos, pos + railLens[r]));
+      pos += railLens[r];
+    }
+    const railIdx = Array(rails).fill(0);
+    let decoded = '';
+    for (let i = 0; i < n; i++) {
+      const r = pattern[i];
+      decoded += railTexts[r][railIdx[r]++];
+    }
+    const score = _englishScore(decoded);
+    results.push(`Rails ${rails.toString().padStart(2)}: ${decoded}`);
+    if (score > best.score) best = { rails, score, text: decoded };
+  }
+  return `=== Best guess: ${best.rails} rails (score ${best.score.toFixed(2)}) ===\n${best.text}\n\n=== All rail counts ===\n${results.join('\n')}`;
+});
+defOp('Cipher', 'Substitution', (s, a) => {
+  const plain  = (a.plainAlpha  || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ').toUpperCase();
+  const cipher = (a.cipherAlpha || 'ZYXWVUTSRQPONMLKJIHGFEDCBA').toUpperCase();
+  if (plain.length !== 26 || cipher.length !== 26) throw new Error('Both alphabets must be 26 characters');
+  const map = {};
+  for (let i = 0; i < 26; i++) {
+    map[plain[i]] = cipher[i];
+    map[plain[i].toLowerCase()] = cipher[i].toLowerCase();
+  }
+  return [...s].map(c => map[c] || c).join('');
+}, [
+  {name:'plainAlpha', label:'Plain Alphabet', type:'text', default:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'},
+  {name:'cipherAlpha', label:'Cipher Alphabet', type:'text', default:'ZYXWVUTSRQPONMLKJIHGFEDCBA'}
+]);
+defOp('Cipher', 'Columnar Transposition Encode', (s, a) => {
+  const key = a.key || 'KEY';
+  const cols = key.length;
+  const order = [...key].map((c, i) => [c, i]).sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
+  const rows = Math.ceil(s.length / cols);
+  const padded = s.padEnd(rows * cols, a.pad || ' ');
+  let result = '';
+  for (const col of order) {
+    for (let row = 0; row < rows; row++) result += padded[row * cols + col];
+  }
+  return result;
+}, [{name:'key', label:'Key', type:'text', default:'KEY'}, {name:'pad', label:'Pad char', type:'text', default:' '}]);
+defOp('Cipher', 'Columnar Transposition Decode', (s, a) => {
+  const key = a.key || 'KEY';
+  const cols = key.length;
+  const order = [...key].map((c, i) => [c, i]).sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]);
+  const rows = Math.ceil(s.length / cols);
+  const extra = s.length % cols || cols;
+  // Build column lengths
+  const colLens = Array(cols).fill(rows);
+  if (s.length % cols !== 0) {
+    for (let i = extra; i < cols; i++) colLens[order[i]] = rows - 1;
+    for (let i = 0; i < extra; i++) colLens[order[i]] = rows;
+  }
+  // Read columns
+  const colData = [];
+  let pos = 0;
+  for (const col of order) {
+    colData[col] = s.slice(pos, pos + colLens[col]);
+    pos += colLens[col];
+  }
+  // Read row by row
+  const colIdx = Array(cols).fill(0);
+  let result = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (colIdx[c] < colData[c].length) result += colData[c][colIdx[c]++];
+    }
+  }
+  return result.trimEnd();
+}, [{name:'key', label:'Key', type:'text', default:'KEY'}]);
+defOp('Cipher', 'Bifid Encode', (s, a) => {
+  const key = (a.key || '').toUpperCase().replace(/J/g, 'I');
+  const alpha = 'ABCDEFGHIKLMNOPQRSTUVWXYZ'; // no J
+  const seen = new Set();
+  let grid = '';
+  for (const c of key + alpha) { if (/[A-Z]/.test(c) && !seen.has(c)) { grid += c; seen.add(c); } }
+  const pos = {};
+  for (let i = 0; i < 25; i++) pos[grid[i]] = [Math.floor(i/5), i%5];
+  const clean = s.toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
+  const rows = clean.split('').map(c => pos[c][0]);
+  const cols = clean.split('').map(c => pos[c][1]);
+  const combined = [...rows, ...cols];
+  let result = '';
+  for (let i = 0; i < combined.length; i += 2) {
+    result += grid[combined[i] * 5 + combined[i+1]];
+  }
+  return result;
+}, [{name:'key', label:'Key', type:'text', default:''}]);
+defOp('Cipher', 'Bifid Decode', (s, a) => {
+  const key = (a.key || '').toUpperCase().replace(/J/g, 'I');
+  const alpha = 'ABCDEFGHIKLMNOPQRSTUVWXYZ';
+  const seen = new Set();
+  let grid = '';
+  for (const c of key + alpha) { if (/[A-Z]/.test(c) && !seen.has(c)) { grid += c; seen.add(c); } }
+  const pos = {};
+  for (let i = 0; i < 25; i++) pos[grid[i]] = [Math.floor(i/5), i%5];
+  const clean = s.toUpperCase().replace(/J/g, 'I').replace(/[^A-Z]/g, '');
+  const coords = clean.split('').map(c => [pos[c][0], pos[c][1]]).flat();
+  const half = coords.length / 2;
+  let result = '';
+  for (let i = 0; i < half; i++) {
+    result += grid[coords[i] * 5 + coords[i + half]];
+  }
+  return result;
+}, [{name:'key', label:'Key', type:'text', default:''}]);
+defOp('Cipher', 'XOR Brute Force', (s, a) => {
+  const maxKey = Math.min(parseInt(a.maxKey) || 255, 255);
+  const bytes = [...new TextEncoder().encode(s)];
+  const results = [];
+  let best = { key: 0, score: 0, text: '' };
+  for (let k = 1; k <= maxKey; k++) {
+    const decoded = bytes.map(b => String.fromCharCode(b ^ k)).join('');
+    const score = _englishScore(decoded);
+    const printable = decoded.replace(/[^\x20-\x7e]/g, '.');
+    results.push(`Key 0x${k.toString(16).padStart(2,'0')} (${k.toString().padStart(3)}): ${printable}`);
+    if (score > best.score) best = { key: k, score, text: decoded };
+  }
+  return `=== Best guess: key 0x${best.key.toString(16).padStart(2,'0')} / ${best.key} (score ${best.score.toFixed(2)}) ===\n${best.text}\n\n=== All keys ===\n${results.join('\n')}`;
+}, [{name:'maxKey', label:'Max Key (1-255)', type:'number', default:'255'}]);
+defOp('Cipher', 'A1Z26 Encode', (s, a) => {
+  const sep = a.sep || '-';
+  return [...s].map(c => {
+    const u = c.toUpperCase();
+    if (u >= 'A' && u <= 'Z') return (u.charCodeAt(0) - 64).toString();
+    return c;
+  }).join(sep);
+}, [{name:'sep', label:'Separator', type:'text', default:'-'}]);
+defOp('Cipher', 'A1Z26 Decode', (s, a) => {
+  const sep = a.sep || '-';
+  return s.split(new RegExp('[' + sep.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '\\s]+'))
+    .map(n => { const v = parseInt(n); return (v >= 1 && v <= 26) ? String.fromCharCode(v + 64) : n; })
+    .join('');
+}, [{name:'sep', label:'Separator', type:'text', default:'-'}]);
+defOp('Cipher', 'Bacon Encode', s => {
+  const bacon = {A:'AAAAA',B:'AAAAB',C:'AAABA',D:'AAABB',E:'AABAA',F:'AABAB',G:'AABBA',H:'AABBB',
+    I:'ABAAA',J:'ABAAB',K:'ABABA',L:'ABABB',M:'ABBAA',N:'ABBAB',O:'ABBBA',P:'ABBBB',Q:'BAAAA',
+    R:'BAAAB',S:'BAABA',T:'BAABB',U:'BABAA',V:'BABAB',W:'BABBA',X:'BABBB',Y:'BAAAA',Z:'BAAAB'};
+  // Bacon's original: I=J, U=V → 24 letters
+  return s.toUpperCase().replace(/J/g,'I').replace(/V/g,'U').split('')
+    .map(c => bacon[c] || c).join(' ');
+});
+defOp('Cipher', 'Bacon Decode', s => {
+  const decode = {AAAAA:'A',AAAAB:'B',AAABA:'C',AAABB:'D',AABAA:'E',AABAB:'F',AABBA:'G',AABBB:'H',
+    ABAAA:'I',ABAAB:'J',ABABA:'K',ABABB:'L',ABBAA:'M',ABBAB:'N',ABBBA:'O',ABBBB:'P',BAAAA:'Q',
+    BAAAB:'R',BAABA:'S',BAABB:'T',BABAA:'U',BABAB:'V',BABBA:'W',BABBB:'X'};
+  const clean = s.toUpperCase().replace(/[^AB]/g, '');
+  let result = '';
+  for (let i = 0; i + 5 <= clean.length; i += 5) result += decode[clean.substr(i, 5)] || '?';
+  return result;
+});
+
+// ---- Hashing ----
+async function digest(algo, s) {
+  const buf = await crypto.subtle.digest(algo, new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+defOp('Hashing', 'MD5',     s => md5(s));
+defOp('Hashing', 'SHA-1',   async s => digest('SHA-1',   s), [], true);
+defOp('Hashing', 'SHA-256', async s => digest('SHA-256', s), [], true);
+defOp('Hashing', 'SHA-384', async s => digest('SHA-384', s), [], true);
+defOp('Hashing', 'SHA-512', async s => digest('SHA-512', s), [], true);
+defOp('Hashing', 'HMAC-SHA256', async (s, a) => {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(a.key || ''),
+    {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(s));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2,'0')).join('');
+}, [{name:'key', label:'HMAC Key', type:'text', default:'secret'}], true);
+
+// ---- String Ops ----
+defOp('String Ops', 'To Uppercase',   s => s.toUpperCase());
+defOp('String Ops', 'To Lowercase',   s => s.toLowerCase());
+defOp('String Ops', 'Swap Case',      s => s.replace(/[a-zA-Z]/g, c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()));
+defOp('String Ops', 'Title Case',     s => s.replace(/\b\w/g, c => c.toUpperCase()));
+defOp('String Ops', 'Reverse String', s => [...s].reverse().join(''));
+defOp('String Ops', 'Reverse Lines',  s => s.split('\n').reverse().join('\n'));
+defOp('String Ops', 'Trim', (s, a) => {
+  if (a.mode === 'lines') return s.split('\n').map(l => l.trim()).join('\n');
+  if (a.mode === 'all')   return s.replace(/\s+/g,'');
+  return s.trim();
+}, [{name:'mode', label:'Mode', type:'select', options:['both','lines','all'], default:'both'}]);
+defOp('String Ops', 'Find / Replace', (s, a) => {
+  if (!a.find) return s;
+  if (a.regex === 'true') {
+    try { return s.replace(safeRE(a.find, a.flags || 'g'), a.replace || ''); }
+    catch(e) { throw new Error('Regex error: ' + e.message); }
+  }
+  return s.split(a.find).join(a.replace || '');
+}, [
+  {name:'find',    label:'Find',        type:'text',   default:''},
+  {name:'replace', label:'Replace',     type:'text',   default:''},
+  {name:'regex',   label:'Use Regex',   type:'select', options:['false','true'], default:'false'},
+  {name:'flags',   label:'Regex Flags', type:'text',   default:'g'},
+]);
+defOp('String Ops', 'Extract Regex', (s, a) => {
+  try {
+    const re = safeRE(a.pattern || '.*', a.flags || 'g');
+    return (s.match(re) || []).join('\n');
+  } catch(e) { throw new Error('Regex error: ' + e.message); }
+}, [
+  {name:'pattern', label:'Pattern', type:'text', default:'\\w+'},
+  {name:'flags',   label:'Flags',   type:'text', default:'g'},
+]);
+defOp('String Ops', 'Filter Lines', (s, a) => {
+  try {
+    const re = safeRE(a.pattern || '', '');
+    return s.split('\n').filter(l => a.invert === 'true' ? !re.test(l) : re.test(l)).join('\n');
+  } catch(e) { throw new Error('Regex error: ' + e.message); }
+}, [
+  {name:'pattern', label:'Pattern', type:'text',   default:''},
+  {name:'invert',  label:'Invert',  type:'select', options:['false','true'], default:'false'},
+]);
+defOp('String Ops', 'Sort Lines', (s, a) => {
+  let lines = s.split('\n').sort((x,y) => a.dir === 'desc' ? y.localeCompare(x) : x.localeCompare(y));
+  if (a.unique === 'true') lines = [...new Set(lines)];
+  return lines.join('\n');
+}, [
+  {name:'dir',    label:'Direction', type:'select', options:['asc','desc'],     default:'asc'},
+  {name:'unique', label:'Unique',    type:'select', options:['false','true'],   default:'false'},
+]);
+defOp('String Ops', 'Unique Lines',   s => [...new Set(s.split('\n'))].join('\n'));
+defOp('String Ops', 'Split',  (s, a) => s.split(a.delim ?? '\n').join('\n'), [{name:'delim', label:'Delimiter', type:'text', default:','}]);
+defOp('String Ops', 'Join',   (s, a) => s.split('\n').join(a.delim ?? ','),  [{name:'delim', label:'Delimiter', type:'text', default:','}]);
+defOp('String Ops', 'Head',   (s, a) => s.split('\n').slice(0, parseInt(a.n)||10).join('\n'),  [{name:'n', label:'Lines', type:'number', default:'10'}]);
+defOp('String Ops', 'Tail',   (s, a) => s.split('\n').slice(-(parseInt(a.n)||10)).join('\n'), [{name:'n', label:'Lines', type:'number', default:'10'}]);
+defOp('String Ops', 'Repeat', (s, a) => s.repeat(Math.max(1, parseInt(a.n)||2)), [{name:'n', label:'Count', type:'number', default:'2'}]);
+defOp('String Ops', 'Pad', (s, a) => {
+  const len = parseInt(a.len) || 10, ch = a.char || '0';
+  return a.dir === 'right' ? s.padEnd(len, ch) : s.padStart(len, ch);
+}, [{name:'len', label:'Length', type:'number', default:'10'},{name:'char', label:'Char', type:'text', default:'0'},{name:'dir', label:'Side', type:'select', options:['left','right'], default:'left'}]);
+defOp('String Ops', 'Add Line Numbers',    s => s.split('\n').map((l,i) => String(i+1).padStart(4) + '  ' + l).join('\n'));
+defOp('String Ops', 'Remove Line Numbers', s => s.replace(/^\s*\d+\s{1,2}/gm, ''));
+defOp('String Ops', 'Stats', (s, a) => {
+  if (a.search) {
+    const esc = a.search.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    return `"${a.search}" appears ${(s.match(new RegExp(esc,'g'))||[]).length} time(s)`;
+  }
+  return `Characters : ${s.length}\nLines      : ${s.split('\n').length}\nWords      : ${s.trim() ? s.trim().split(/\s+/).length : 0}\nBytes      : ${new TextEncoder().encode(s).length}`;
+}, [{name:'search', label:'Search term (blank = stats)', type:'text', default:''}]);
+defOp('String Ops', 'Remove Null Bytes', s => s.replace(/\0/g,''));
+defOp('String Ops', 'Entropy', s => {
+  if (!s.length) return 'Entropy: 0 bits/byte';
+  const freq = {};
+  for (const c of s) freq[c] = (freq[c] || 0) + 1;
+  const len = s.length;
+  let entropy = 0;
+  for (const count of Object.values(freq)) { const p = count / len; entropy -= p * Math.log2(p); }
+  return `Entropy: ${entropy.toFixed(4)} bits/byte\nMax possible: ${Math.log2(Object.keys(freq).length).toFixed(4)} bits/byte\nUnique chars: ${Object.keys(freq).length}\nLength: ${len}\nBytes: ${new TextEncoder().encode(s).length}`;
+});
+defOp('String Ops', 'Frequency Analysis', s => {
+  const freq = {};
+  for (const c of s) freq[c] = (freq[c] || 0) + 1;
+  return Object.entries(freq)
+    .sort((a, b) => b[1] - a[1])
+    .map(([ch, cnt]) => {
+      const display = ch === ' ' ? 'SPC' : ch === '\n' ? 'NL' : ch === '\t' ? 'TAB' : ch === '\r' ? 'CR' : ch;
+      return `${display}\t${cnt}\t${((cnt / s.length) * 100).toFixed(1)}%`;
+    }).join('\n');
+});
+
+// ---- Data Format ----
+defOp('Data Format', 'JSON Beautify', (s, a) => {
+  try { return JSON.stringify(safeJSON(s), null, parseInt(a.indent)||2); }
+  catch(e) { throw new Error('Invalid JSON: ' + e.message); }
+}, [{name:'indent', label:'Indent Spaces', type:'number', default:'2'}]);
+defOp('Data Format', 'JSON Minify', s => {
+  try { return JSON.stringify(safeJSON(s)); }
+  catch(e) { throw new Error('Invalid JSON: ' + e.message); }
+});
+defOp('Data Format', 'JSON Keys', s => {
+  function keys(o, p) {
+    return Object.keys(o).flatMap(k => {
+      const path = p ? p + '.' + k : k;
+      return typeof o[k] === 'object' && o[k] !== null && !Array.isArray(o[k]) ? [path, ...keys(o[k], path)] : [path];
+    });
+  }
+  try { return keys(safeJSON(s), '').join('\n'); }
+  catch(e) { throw new Error('Invalid JSON: ' + e.message); }
+});
+defOp('Data Format', 'CSV to JSON', (s, a) => {
+  const d = a.delim || ',';
+  const [header, ...rows] = s.trim().split('\n');
+  const hs = header.split(d).map(h => h.trim().replace(/^"|"$/g,''));
+  return JSON.stringify(rows.map(r => Object.fromEntries(hs.map((h,i) => [h, r.split(d)[i]?.trim().replace(/^"|"$/g,'') ?? '']))), null, 2);
+}, [{name:'delim', label:'Delimiter', type:'text', default:','}]);
+defOp('Data Format', 'JSON to CSV', (s, a) => {
+  try {
+    const data = safeJSON(s);
+    if (!Array.isArray(data) || !data.length) throw new Error('Expected a JSON array');
+    const d = a.delim || ',';
+    const hs = Object.keys(data[0]);
+    return [hs.join(d), ...data.map(r => hs.map(h => JSON.stringify(r[h] ?? '')).join(d))].join('\n');
+  } catch(e) { throw new Error(e.message); }
+}, [{name:'delim', label:'Delimiter', type:'text', default:','}]);
+defOp('Data Format', 'Strip HTML Tags',    s => s.replace(/<[^>]*>/g,''));
+defOp('Data Format', 'Unescape Unicode',   s => s.replace(/\\u([0-9a-fA-F]{4})/g, (_, c) => String.fromCharCode(parseInt(c,16))));
+defOp('Data Format', 'Stringify (JSON)',   s => JSON.stringify(s));
+defOp('Data Format', 'Parse URI',          s => {
+  try {
+    const u = new URL(s.trim());
+    const params = [...u.searchParams.entries()].map(([k,v]) => `  ${k} = ${v}`).join('\n');
+    return ['Protocol : ' + u.protocol, 'Host     : ' + u.hostname, 'Port     : ' + (u.port||'default'),
+            'Path     : ' + u.pathname, 'Query    : ' + (u.search||'(none)'),
+            params ? 'Params:\n' + params : '', 'Hash     : ' + (u.hash||'(none)')].filter(Boolean).join('\n');
+  } catch { throw new Error('Invalid URL'); }
+});
+
+// ---- Number Base ----
+defOp('Number Base', 'Dec to Hex',    s => { const n=parseInt(s.trim()); if(isNaN(n)) throw new Error('Not a number'); return (n>>>0).toString(16).toUpperCase(); });
+defOp('Number Base', 'Hex to Dec',    s => { const n=parseInt(s.trim(),16); if(isNaN(n)) throw new Error('Not a hex number'); return n.toString(); });
+defOp('Number Base', 'Dec to Binary', s => { const n=parseInt(s.trim()); if(isNaN(n)) throw new Error('Not a number'); return (n>>>0).toString(2); });
+defOp('Number Base', 'Binary to Dec', s => { const n=parseInt(s.trim(),2); if(isNaN(n)) throw new Error('Not a binary number'); return n.toString(); });
+defOp('Number Base', 'Dec to Octal',  s => { const n=parseInt(s.trim()); if(isNaN(n)) throw new Error('Not a number'); return n.toString(8); });
+defOp('Number Base', 'Octal to Dec',  s => { const n=parseInt(s.trim(),8); if(isNaN(n)) throw new Error('Not an octal number'); return n.toString(); });
+defOp('Number Base', 'Convert Base', (s, a) => {
+  const v = parseInt(s.trim(), parseInt(a.from)||10);
+  if (isNaN(v)) throw new Error('Cannot parse number in base ' + a.from);
+  return v.toString(parseInt(a.to)||16);
+}, [{name:'from', label:'From Base', type:'number', default:'10'},{name:'to', label:'To Base', type:'number', default:'16'}]);
+defOp('Number Base', 'IP to Integer', s => {
+  const p = s.trim().split('.');
+  if (p.length !== 4 || p.some(x => isNaN(x) || x < 0 || x > 255)) throw new Error('Invalid IPv4');
+  return (p.reduce((acc, x) => (acc << 8) + parseInt(x), 0) >>> 0).toString();
+});
+defOp('Number Base', 'Integer to IP', s => {
+  const n = parseInt(s.trim()) >>> 0;
+  return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+});
+
+// ---- Date / Time ----
+defOp('Date / Time', 'Unix to Date',     s => { const n=parseInt(s.trim()); if(isNaN(n)) throw new Error('Not a timestamp'); return new Date(n*1000).toISOString(); });
+defOp('Date / Time', 'Date to Unix',     s => { const d=new Date(s.trim()); if(isNaN(d.getTime())) throw new Error('Cannot parse date'); return Math.floor(d.getTime()/1000).toString(); });
+defOp('Date / Time', 'Current Timestamp',() => Math.floor(Date.now()/1000).toString());
+defOp('Date / Time', 'Current ISO Date', () => new Date().toISOString());
+
+// =========================================================================
+//  MD5 (pure JS, no dependencies)
+// =========================================================================
+function md5(str) {
+  function add(x, y) { const l=(x&0xffff)+(y&0xffff); return ((x>>16)+(y>>16)+(l>>16))<<16|(l&0xffff); }
+  function rol(n, c)  { return n<<c|n>>>(32-c); }
+  function cmn(q,a,b,x,s,t) { return add(rol(add(add(a,q),add(x,t)),s),b); }
+  function ff(a,b,c,d,x,s,t){ return cmn(b&c|~b&d,a,b,x,s,t); }
+  function gg(a,b,c,d,x,s,t){ return cmn(b&d|c&~d,a,b,x,s,t); }
+  function hh(a,b,c,d,x,s,t){ return cmn(b^c^d,a,b,x,s,t); }
+  function ii(a,b,c,d,x,s,t){ return cmn(c^(b|~d),a,b,x,s,t); }
+  const bytes=new TextEncoder().encode(str), len8=bytes.length;
+  const len32=((len8+72)>>6)<<4;
+  const m=new Int32Array(len32+16);
+  for(let i=0;i<len8;i++) m[i>>2]|=bytes[i]<<(i%4*8);
+  m[len8>>2]|=0x80<<(len8%4*8); m[len32-2]=len8*8;
+  let a=1732584193,b=-271733879,c=-1732584194,d=271733878;
+  for(let i=0;i<len32;i+=16){
+    const [oa,ob,oc,od]=[a,b,c,d];
+    a=ff(a,b,c,d,m[i+0],7,-680876936);d=ff(d,a,b,c,m[i+1],12,-389564586);c=ff(c,d,a,b,m[i+2],17,606105819);b=ff(b,c,d,a,m[i+3],22,-1044525330);
+    a=ff(a,b,c,d,m[i+4],7,-176418897);d=ff(d,a,b,c,m[i+5],12,1200080426);c=ff(c,d,a,b,m[i+6],17,-1473231341);b=ff(b,c,d,a,m[i+7],22,-45705983);
+    a=ff(a,b,c,d,m[i+8],7,1770035416);d=ff(d,a,b,c,m[i+9],12,-1958414417);c=ff(c,d,a,b,m[i+10],17,-42063);b=ff(b,c,d,a,m[i+11],22,-1990404162);
+    a=ff(a,b,c,d,m[i+12],7,1804603682);d=ff(d,a,b,c,m[i+13],12,-40341101);c=ff(c,d,a,b,m[i+14],17,-1502002290);b=ff(b,c,d,a,m[i+15],22,1236535329);
+    a=gg(a,b,c,d,m[i+1],5,-165796510);d=gg(d,a,b,c,m[i+6],9,-1069501632);c=gg(c,d,a,b,m[i+11],14,643717713);b=gg(b,c,d,a,m[i+0],20,-373897302);
+    a=gg(a,b,c,d,m[i+5],5,-701558691);d=gg(d,a,b,c,m[i+10],9,38016083);c=gg(c,d,a,b,m[i+15],14,-660478335);b=gg(b,c,d,a,m[i+4],20,-405537848);
+    a=gg(a,b,c,d,m[i+9],5,568446438);d=gg(d,a,b,c,m[i+14],9,-1019803690);c=gg(c,d,a,b,m[i+3],14,-187363961);b=gg(b,c,d,a,m[i+8],20,1163531501);
+    a=gg(a,b,c,d,m[i+13],5,-1444681467);d=gg(d,a,b,c,m[i+2],9,-51403784);c=gg(c,d,a,b,m[i+7],14,1735328473);b=gg(b,c,d,a,m[i+12],20,-1926607734);
+    a=hh(a,b,c,d,m[i+5],4,-378558);d=hh(d,a,b,c,m[i+8],11,-2022574463);c=hh(c,d,a,b,m[i+11],16,1839030562);b=hh(b,c,d,a,m[i+14],23,-35309556);
+    a=hh(a,b,c,d,m[i+1],4,-1530992060);d=hh(d,a,b,c,m[i+4],11,1272893353);c=hh(c,d,a,b,m[i+7],16,-155497632);b=hh(b,c,d,a,m[i+10],23,-1094730640);
+    a=hh(a,b,c,d,m[i+13],4,681279174);d=hh(d,a,b,c,m[i+0],11,-358537222);c=hh(c,d,a,b,m[i+3],16,-722521979);b=hh(b,c,d,a,m[i+6],23,76029189);
+    a=hh(a,b,c,d,m[i+9],4,-640364487);d=hh(d,a,b,c,m[i+12],11,-421815835);c=hh(c,d,a,b,m[i+15],16,530742520);b=hh(b,c,d,a,m[i+2],23,-995338651);
+    a=ii(a,b,c,d,m[i+0],6,-198630844);d=ii(d,a,b,c,m[i+7],10,1126891415);c=ii(c,d,a,b,m[i+14],15,-1416354905);b=ii(b,c,d,a,m[i+5],21,-57434055);
+    a=ii(a,b,c,d,m[i+12],6,1700485571);d=ii(d,a,b,c,m[i+3],10,-1894986606);c=ii(c,d,a,b,m[i+10],15,-1051523);b=ii(b,c,d,a,m[i+1],21,-2054922799);
+    a=ii(a,b,c,d,m[i+8],6,1873313359);d=ii(d,a,b,c,m[i+15],10,-30611744);c=ii(c,d,a,b,m[i+6],15,-1560198380);b=ii(b,c,d,a,m[i+13],21,1309151649);
+    a=ii(a,b,c,d,m[i+4],6,-145523070);d=ii(d,a,b,c,m[i+11],10,-1120210379);c=ii(c,d,a,b,m[i+2],15,718787259);b=ii(b,c,d,a,m[i+9],21,-343485551);
+    a=add(a,oa);b=add(b,ob);c=add(c,oc);d=add(d,od);
+  }
+  return [a,b,c,d].map(n => (n>>>0).toString(16).padStart(8,'0').match(/../g).reverse().join('')).join('');
+}
+
+// =========================================================================
+//  RECIPE
+// =========================================================================
+let recipe = [], ridSeq = 0;
+
+function addToRecipe(cat, name) {
+  const op = OPS[cat][name];
+  const id = ++ridSeq;
+  const args = Object.fromEntries(op.args.map(a => [a.name, a.default ?? '']));
+  recipe.push({ id, cat, name, op, args });
+  renderRecipe();
+  setStatus('Added: ' + name, 'inf');
+  if (document.getElementById('autoRun').checked) runRecipe();
+}
+
+function removeOp(id) {
+  recipe = recipe.filter(r => r.id !== id);
+  renderRecipe();
+  if (document.getElementById('autoRun').checked) runRecipe();
+}
+
+function clearRecipe() { recipe = []; renderRecipe(); }
+
+function updateArg(id, k, v) {
+  const r = recipe.find(r => r.id === id);
+  if (r) r.args[k] = v;
+  if (document.getElementById('autoRun').checked) runRecipe();
+}
+
+function renderRecipe() {
+  document.getElementById('recipeCount').textContent = recipe.length + ' op' + (recipe.length !== 1 ? 's' : '');
+  const list = document.getElementById('recipeList');
+  if (!recipe.length) {
+    list.innerHTML = '<div class="recipe-empty">Click an operation to add it here, then press Bake.</div>';
+    return;
+  }
+  list.innerHTML = recipe.map(r => {
+    const argHtml = r.op.args.map(a => {
+      const val = r.args[a.name] ?? '';
+      if (a.type === 'select') {
+        const opts = a.options.map(o => `<option value="${esc(o)}"${val===o?' selected':''}>${esc(o)}</option>`).join('');
+        return `<label class="a-label">${esc(a.label)}</label>
+          <select class="a-sel" onchange="updateArg(${r.id},'${esc(a.name)}',this.value)">${opts}</select>`;
+      }
+      return `<label class="a-label">${esc(a.label)}</label>
+        <input class="a-inp" type="${a.type||'text'}" value="${esc(val)}"
+          oninput="updateArg(${r.id},'${esc(a.name)}',this.value)"
+          placeholder="${esc(a.label)}">`;
+    }).join('');
+    return `<div class="r-card">
+      <div class="r-card-head">
+        <span class="r-card-name">${esc(r.name)}</span>
+        <button class="r-card-del" onclick="removeOp(${r.id})">x</button>
+      </div>
+      ${argHtml ? '<div class="r-card-body">' + argHtml + '</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+// =========================================================================
+//  RUN RECIPE
+// =========================================================================
+async function runRecipe() {
+  let cur = document.getElementById('inputArea').value;
+  if (!recipe.length) {
+    document.getElementById('outputArea').value = cur;
+    updCount('out', cur);
+    setStatus('Pass-through (no operations)', 'ok');
+    return;
+  }
+  try {
+    for (const r of recipe)
+      cur = r.op.async ? await r.op.fn(cur, r.args) : r.op.fn(cur, r.args);
+    document.getElementById('outputArea').value = cur;
+    updCount('out', cur);
+    setStatus(`Baked ${recipe.length} operation${recipe.length!==1?'s':''}`, 'ok');
+  } catch(e) {
+    document.getElementById('outputArea').value = '';
+    setStatus('Error: ' + e.message, 'err');
+  }
+}
+
+// =========================================================================
+//  OPS PANEL
+// =========================================================================
+function renderOps(filter) {
+  const f = (filter || '').toLowerCase();
+  const list = document.getElementById('opsList');
+  list.innerHTML = '';
+  for (const [cat, ops] of Object.entries(OPS)) {
+    const names = Object.keys(ops).filter(n => !f || n.toLowerCase().includes(f) || cat.toLowerCase().includes(f));
+    if (!names.length) continue;
+    const wrap = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = `${esc(cat)} <span class="cat-arrow">&#9660;</span>`;
+    head.onclick = () => { head.classList.toggle('closed'); body.classList.toggle('hidden'); };
+    const body = document.createElement('div');
+    body.className = 'cat-items';
+    names.forEach(n => {
+      const d = document.createElement('div');
+      d.className = 'op-item'; d.textContent = n; d.title = n;
+      d.onclick = () => addToRecipe(cat, n);
+      body.appendChild(d);
+    });
+    wrap.appendChild(head); wrap.appendChild(body); list.appendChild(wrap);
+  }
+}
+
+function filterOps(val) {
+  renderOps(val);
+  if (val) document.querySelectorAll('.cat-items').forEach(el => el.classList.remove('hidden'));
+}
+
+// =========================================================================
+//  CTF MODE
+// =========================================================================
+function englishScore(text) {
+  const freq = {' ':13,'e':12.7,'t':9.1,'a':8.2,'o':7.5,'i':7,'n':6.7,'s':6.3,'h':6.1,
+    'r':6,'d':4.3,'l':4,'u':2.8,'c':2.8,'m':2.4,'w':2.4,'f':2.2,'y':2,'g':2,'p':1.9,
+    'b':1.5,'v':0.98,'k':0.77,'x':0.15,'j':0.15,'q':0.1,'z':0.07};
+  if (!text.length) return 0;
+  let score = 0;
+  for (const c of text.toLowerCase()) {
+    if (freq[c]) score += freq[c];
+    else if (c.charCodeAt(0) < 32 || c.charCodeAt(0) > 126) score -= 5;
+  }
+  return score / text.length;
+}
+
+function isPrintable(s, thr = 0.90) {
+  if (!s || !s.length) return false;
+  let ok = 0;
+  for (const c of s) {
+    const code = c.charCodeAt(0);
+    if ((code >= 32 && code < 127) || code === 9 || code === 10 || code === 13) ok++;
+  }
+  return ok / s.length >= thr;
+}
+
+function ctfAdd(results, method, result, confidence, category) {
+  if (!result || result.length === 0) return;
+  const conf = isPrintable(result) ? confidence : Math.round(confidence * 0.4);
+  if (conf < 25) return;
+  results.push({ method, result, confidence: Math.min(99, conf), category: category || 'decode' });
+}
+
+function ctfAnalyze(input) {
+  const results = [];
+  const trim = input.trim();
+  if (!trim) return results;
+  const origScore = englishScore(trim);
+
+  const looksHex    = /^[\s0-9a-fA-F]+$/.test(trim) && trim.replace(/\s+/g,'').length % 2 === 0 && trim.replace(/\s+/g,'').length >= 4;
+  const looksB64    = /^[A-Za-z0-9+/\s]+=*$/.test(trim) && trim.replace(/\s+/g,'').length % 4 === 0;
+  const looksB64url = /^[A-Za-z0-9\-_\s]+$/.test(trim);
+  const looksB32    = /^[A-Z2-7\s]+=*$/i.test(trim) && trim.replace(/\s+/g,'').replace(/=+$/,'').length > 0;
+  const looksBin    = /^[01\s]+$/.test(trim) && trim.replace(/\s+/g,'').length % 8 === 0;
+  const looksOct    = trim.split(/\s+/).every(p => /^[0-7]+$/.test(p) && p.length <= 3);
+  const looksURL    = /%[0-9A-Fa-f]{2}/.test(trim);
+  const looksHTML   = /&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/.test(trim);
+  const looksMorse  = /^[.\-\s\/]+$/.test(trim) && trim.length > 2;
+  const looksDecChars = trim.split(/\s+/).every(p => /^\d+$/.test(p)) && trim.split(/\s+/).length > 1;
+
+  // 1. Base64
+  if (looksB64) {
+    try {
+      const dec = decodeURIComponent(escape(atob(trim.replace(/\s+/g,''))));
+      ctfAdd(results, 'Base64 Decode', dec, 90, 'decode');
+    } catch {}
+  }
+
+  // 2. Base64 URL
+  if (looksB64url) {
+    try {
+      let t = trim.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+      while (t.length % 4) t += '=';
+      const dec = decodeURIComponent(escape(atob(t)));
+      if (dec !== trim) ctfAdd(results, 'Base64 URL Decode', dec, 85, 'decode');
+    } catch {}
+  }
+
+  // 3. Double Base64
+  if (looksB64) {
+    try {
+      const first = decodeURIComponent(escape(atob(trim.replace(/\s+/g,''))));
+      if (/^[A-Za-z0-9+/]+=*$/.test(first.trim()) && first.trim().length % 4 === 0) {
+        const second = decodeURIComponent(escape(atob(first.trim())));
+        ctfAdd(results, 'Double Base64', second, 80, 'chained');
+      }
+    } catch {}
+  }
+
+  // 4. Base32
+  if (looksB32) {
+    try {
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const clean = trim.toUpperCase().replace(/=+$/, '').replace(/\s/g, '');
+      if (clean.split('').every(c => alpha.includes(c))) {
+        let bits = 0, val = 0; const bytes = [];
+        for (const c of clean) { val=(val<<5)|alpha.indexOf(c); bits+=5; if(bits>=8){bits-=8;bytes.push((val>>bits)&0xff);} }
+        const dec = new TextDecoder().decode(new Uint8Array(bytes));
+        ctfAdd(results, 'Base32 Decode', dec, 88, 'decode');
+      }
+    } catch {}
+  }
+
+  // 5. Hex decode
+  if (looksHex) {
+    try {
+      const hex = trim.replace(/\s+/g,'');
+      const bytes = [];
+      for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i,2), 16));
+      const dec = new TextDecoder().decode(new Uint8Array(bytes));
+      ctfAdd(results, 'Hex Decode', dec, 88, 'decode');
+    } catch {}
+  }
+
+  // 6. Binary
+  if (looksBin) {
+    try {
+      const parts = trim.replace(/\s+/g, ' ').trim().split(' ');
+      const dec = new TextDecoder().decode(new Uint8Array(parts.map(b => parseInt(b,2))));
+      ctfAdd(results, 'Binary Decode', dec, 87, 'decode');
+    } catch {}
+  }
+
+  // 7. URL decode
+  if (looksURL) {
+    try {
+      const dec = decodeURIComponent(trim);
+      if (dec !== trim) ctfAdd(results, 'URL Decode', dec, 85, 'decode');
+    } catch {}
+  }
+
+  // 8. HTML decode
+  if (looksHTML) {
+    const ta = document.createElement('textarea'); ta.innerHTML = trim;
+    ctfAdd(results, 'HTML Decode', ta.value, 85, 'decode');
+  }
+
+  // 9. Decimal charcode
+  if (looksDecChars) {
+    try {
+      const nums = trim.split(/\s+/);
+      if (nums.every(n => parseInt(n) <= 127)) {
+        const dec = nums.map(n => String.fromCharCode(parseInt(n))).join('');
+        ctfAdd(results, 'Decimal Charcode', dec, 82, 'decode');
+      }
+    } catch {}
+  }
+
+  // 10. Octal decode
+  if (looksOct && !looksDecChars) {
+    try {
+      const parts = trim.split(/\s+/);
+      const bytes = parts.map(p => parseInt(p, 8));
+      if (bytes.every(b => b <= 255)) {
+        const dec = new TextDecoder().decode(new Uint8Array(bytes));
+        ctfAdd(results, 'Octal Decode', dec, 78, 'decode');
+      }
+    } catch {}
+  }
+
+  // 11. Morse
+  if (looksMorse) {
+    try {
+      const dec = trim.trim().split(' / ')
+        .map(w => w.split(' ').map(t => ESROM[t] || '?').join('')).join(' ');
+      const questionCount = (dec.match(/\?/g)||[]).length;
+      ctfAdd(results, 'Morse Decode', dec, questionCount === 0 ? 93 : 65, 'cipher');
+    } catch {}
+  }
+
+  // 12. ROT13
+  const rot13 = trim.replace(/[a-zA-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + (c.toLowerCase() < 'n' ? 13 : -13)));
+  const r13sc = englishScore(rot13);
+  if (r13sc > origScore * 1.15) ctfAdd(results, 'ROT13', rot13, Math.min(92, 55 + Math.round(r13sc * 3)), 'cipher');
+
+  // 13. ROT47
+  const rot47 = trim.replace(/[!-~]/g, c => String.fromCharCode(((c.charCodeAt(0)-33+47)%94)+33));
+  const r47sc = englishScore(rot47);
+  if (r47sc > origScore * 1.15) ctfAdd(results, 'ROT47', rot47, Math.min(88, 50 + Math.round(r47sc * 3)), 'cipher');
+
+  // 14. Caesar brute force (best shift)
+  let bestCaesar = null, bestCShift = 0, bestCScore = origScore * 1.2;
+  for (let sh = 1; sh <= 25; sh++) {
+    const dec = trim.replace(/[a-zA-Z]/g, c => {
+      const b = c >= 'a' ? 97 : 65;
+      return String.fromCharCode((c.charCodeAt(0) - b + sh + 26) % 26 + b);
+    });
+    const sc = englishScore(dec);
+    if (sc > bestCScore) { bestCaesar = dec; bestCShift = sh; bestCScore = sc; }
+  }
+  if (bestCaesar) ctfAdd(results, `Caesar (shift ${bestCShift})`, bestCaesar, Math.min(90, 50 + Math.round(bestCScore * 3)), 'cipher');
+
+  // 15. Atbash
+  const atbash = trim.replace(/[a-zA-Z]/g, c => { const b=c>='a'?97:65; return String.fromCharCode(25-(c.charCodeAt(0)-b)+b); });
+  const atSc = englishScore(atbash);
+  if (atSc > origScore * 1.15) ctfAdd(results, 'Atbash', atbash, Math.min(85, 50 + Math.round(atSc * 3)), 'cipher');
+
+  // 16. Reverse
+  const reversed = [...trim].reverse().join('');
+  const revSc = englishScore(reversed);
+  if (revSc > origScore * 1.25) ctfAdd(results, 'Reverse', reversed, Math.min(80, 45 + Math.round(revSc * 3)), 'string');
+
+  // 17. XOR brute (hex input)
+  if (looksHex) {
+    const hex = trim.replace(/\s+/g,'');
+    const bytes = [];
+    for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i,2),16));
+    let bestXorKey = -1, bestXorResult = '', bestXorScore = 0;
+    for (let k = 0; k < 256; k++) {
+      const dec = bytes.map(b => String.fromCharCode(b ^ k)).join('');
+      const sc = englishScore(dec);
+      if (sc > bestXorScore) { bestXorScore = sc; bestXorResult = dec; bestXorKey = k; }
+    }
+    if (bestXorKey >= 0 && bestXorScore > 5)
+      ctfAdd(results, `XOR Brute Force (key=0x${bestXorKey.toString(16).padStart(2,'0')})`, bestXorResult, Math.min(88, 40 + Math.round(bestXorScore * 3)), 'cipher');
+  }
+
+  // 18. XOR brute (text input, if it looks scrambled)
+  if (!looksHex && origScore < 4) {
+    const bytes = [...new TextEncoder().encode(trim)];
+    let bestKey = -1, bestResult = '', bestScore = 0;
+    for (let k = 1; k < 256; k++) {
+      const dec = bytes.map(b => String.fromCharCode(b ^ k)).join('');
+      const sc = englishScore(dec);
+      if (sc > bestScore) { bestScore = sc; bestResult = dec; bestKey = k; }
+    }
+    if (bestKey >= 0 && bestScore > 5 && isPrintable(bestResult))
+      ctfAdd(results, `XOR Brute Force (key=0x${bestKey.toString(16).padStart(2,'0')})`, bestResult, Math.min(85, 35 + Math.round(bestScore * 3)), 'cipher');
+  }
+
+  // 19. Hex -> Base64 chain
+  if (looksHex) {
+    try {
+      const hex = trim.replace(/\s+/g,'');
+      const bytes = [];
+      for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i,2),16));
+      const asText = new TextDecoder().decode(new Uint8Array(bytes));
+      if (/^[A-Za-z0-9+/]+=*$/.test(asText.trim())) {
+        const dec = decodeURIComponent(escape(atob(asText.trim())));
+        ctfAdd(results, 'Hex then Base64', dec, 78, 'chained');
+      }
+    } catch {}
+  }
+
+  // 20. JWT detection
+  if (/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(trim)) {
+    try {
+      const parts = trim.split('.');
+      const hdr = JSON.parse(atob(parts[0].replace(/-/g,'+').replace(/_/g,'/')));
+      const pay = JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+      if (hdr.alg) ctfAdd(results, 'JWT Decode', 'Header: ' + JSON.stringify(hdr,null,2) + '\nPayload: ' + JSON.stringify(pay,null,2), 96, 'decode');
+    } catch {}
+  }
+
+  // 21. Hash identification (cannot reverse, just identify)
+  if (/^[a-fA-F0-9]+$/.test(trim)) {
+    const ht = {32:'MD5',40:'SHA-1',56:'SHA-224',64:'SHA-256',96:'SHA-384',128:'SHA-512'};
+    if (ht[trim.length])
+      ctfAdd(results, 'Hash: ' + ht[trim.length], ht[trim.length] + ' hash (' + trim.length + ' hex chars). Hashes are one-way and cannot be reversed.\nValue: ' + trim, 70, 'decode');
+  }
+
+  // 22. Unicode escape sequences
+  if (/\\u[0-9a-fA-F]{4}/.test(trim)) {
+    const dec = trim.replace(/\\u([0-9a-fA-F]{4})/g, (_, c) => String.fromCharCode(parseInt(c,16)));
+    if (dec !== trim) ctfAdd(results, 'Unicode Unescape', dec, 90, 'decode');
+  }
+
+  // 23. A1Z26 cipher (1=A, 2=B, ..., 26=Z)
+  if (/^(\d{1,2}[\s,\-]+)+\d{1,2}$/.test(trim)) {
+    const nums = trim.split(/[\s,\-]+/).map(Number);
+    if (nums.length > 1 && nums.every(n => n >= 1 && n <= 26)) {
+      ctfAdd(results, 'A1Z26 Cipher', nums.map(n => String.fromCharCode(64 + n)).join(''), 82, 'cipher');
+    }
+  }
+
+  // 24. Double hex
+  if (looksHex) {
+    try {
+      const h1 = trim.replace(/\s+/g,''), b1 = [];
+      for (let i = 0; i < h1.length; i += 2) b1.push(parseInt(h1.substr(i,2),16));
+      const mid = new TextDecoder().decode(new Uint8Array(b1));
+      const h2 = mid.replace(/\s+/g,'');
+      if (/^[0-9a-fA-F]+$/.test(h2) && h2.length % 2 === 0 && h2.length >= 4) {
+        const b2 = [];
+        for (let i = 0; i < h2.length; i += 2) b2.push(parseInt(h2.substr(i,2),16));
+        ctfAdd(results, 'Double Hex', new TextDecoder().decode(new Uint8Array(b2)), 75, 'chained');
+      }
+    } catch {}
+  }
+
+  // 25. Base64 → Hex chain
+  if (looksB64) {
+    try {
+      const b64d = decodeURIComponent(escape(atob(trim.replace(/\s+/g,''))));
+      const hc = b64d.replace(/\s+/g,'');
+      if (/^[0-9a-fA-F]+$/.test(hc) && hc.length % 2 === 0 && hc.length >= 4) {
+        const bts = [];
+        for (let i = 0; i < hc.length; i += 2) bts.push(parseInt(hc.substr(i,2),16));
+        ctfAdd(results, 'Base64 then Hex', new TextDecoder().decode(new Uint8Array(bts)), 77, 'chained');
+      }
+    } catch {}
+  }
+
+  // 26. Reverse + ROT13 combo
+  const revRot = [...trim].reverse().join('').replace(/[a-zA-Z]/g, c =>
+    String.fromCharCode(c.charCodeAt(0) + (c.toLowerCase() < 'n' ? 13 : -13)));
+  const rrSc = englishScore(revRot);
+  if (rrSc > origScore * 1.3 && rrSc > 4)
+    ctfAdd(results, 'Reverse + ROT13', revRot, Math.min(82, 45 + Math.round(rrSc * 3)), 'chained');
+
+  // 27. ROT13 → Base64 chain
+  const r13 = trim.replace(/[a-zA-Z]/g, c => String.fromCharCode(c.charCodeAt(0) + (c.toLowerCase() < 'n' ? 13 : -13)));
+  if (/^[A-Za-z0-9+/]+=*$/.test(r13) && r13.length % 4 === 0) {
+    try { ctfAdd(results, 'ROT13 then Base64', decodeURIComponent(escape(atob(r13))), 74, 'chained'); } catch {}
+  }
+
+  results.sort((a, b) => b.confidence - a.confidence);
+  return results;
+}
+
+function openCTF() {
+  document.getElementById('ctfInput').value = document.getElementById('inputArea').value;
+  document.getElementById('ctfOverlay').classList.add('open');
+  document.getElementById('ctfInput').focus();
+}
+function closeCTF() { document.getElementById('ctfOverlay').classList.remove('open'); }
+
+function runCTF() {
+  const input = document.getElementById('ctfInput').value;
+  const container = document.getElementById('ctfResults');
+  if (!input.trim()) {
+    container.innerHTML = '<div class="ctf-empty">Nothing to analyze.</div>';
+    return;
+  }
+  const results = ctfAnalyze(input);
+  if (!results.length) {
+    container.innerHTML = '<div class="ctf-empty">No recognizable encoding or cipher detected.<br>The input may be encrypted with an unknown key, or already decoded.</div>';
+    return;
+  }
+  container.innerHTML = results.map((r, idx) => {
+    const confColor = r.confidence >= 75 ? '#a6e3a1' : r.confidence >= 50 ? '#f9e2af' : '#f38ba8';
+    const preview = r.result.length > 300 ? r.result.slice(0, 300) + '...' : r.result;
+    const hasMore = r.result.length > 300;
+    return `<div class="ctf-card">
+      <div class="ctf-card-head">
+        <span class="ctf-method">${esc(r.method)}</span>
+        <span class="ctf-cat ${r.category}">${r.category}</span>
+        <div class="ctf-conf-wrap">
+          <div class="ctf-conf-bar">
+            <div class="ctf-conf-fill" style="width:${r.confidence}%;background:${confColor}"></div>
+          </div>
+          <span class="ctf-conf-num">${r.confidence}%</span>
+        </div>
+      </div>
+      <div class="ctf-card-body">
+        <div class="ctf-preview" id="ctfprev-${idx}">${esc(preview)}</div>
+      </div>
+      <div class="ctf-card-foot">
+        <button class="ctf-use-btn" onclick="ctfUse(${idx})">Use as Input</button>
+        ${hasMore ? `<button class="ctf-expand-btn" onclick="ctfExpand(${idx}, this)">Expand</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  // Store results for use
+  window._ctfResults = results;
+}
+
+function ctfUse(idx) {
+  const r = window._ctfResults && window._ctfResults[idx];
+  if (!r) return;
+  document.getElementById('inputArea').value = r.result;
+  onInput();
+  setStatus('CTF result applied: ' + r.method, 'ok');
+}
+
+function ctfExpand(idx, btn) {
+  const prev = document.getElementById('ctfprev-' + idx);
+  const r = window._ctfResults && window._ctfResults[idx];
+  if (!r) return;
+  prev.textContent = r.result;
+  btn.style.display = 'none';
+}
+
+// =========================================================================
+//  IO HELPERS
+// =========================================================================
+function onInput() {
+  const v = document.getElementById('inputArea').value;
+  updCount('in', v);
+  if (v.length > MAX_INPUT) {
+    setStatus('Warning: input exceeds 10 MB — auto-run disabled for safety', 'err');
+    return;
+  }
+  if (document.getElementById('autoRun').checked) debounce(runRecipe, 150);
+}
+function onAutoChange() { if (document.getElementById('autoRun').checked) runRecipe(); }
+function clearInput()  { document.getElementById('inputArea').value = ''; updCount('in',''); }
+function copyOutput()  { navigator.clipboard.writeText(document.getElementById('outputArea').value).then(() => setStatus('Copied to clipboard', 'ok')); }
+function useAsInput()  {
+  const out = document.getElementById('outputArea').value;
+  document.getElementById('inputArea').value = out;
+  document.getElementById('outputArea').value = '';
+  updCount('in', out); updCount('out', '');
+  setStatus('Output moved to input', 'inf');
+}
+function swapIO() {
+  const ia = document.getElementById('inputArea'), oa = document.getElementById('outputArea');
+  [ia.value, oa.value] = [oa.value, ia.value];
+  updCount('in', ia.value); updCount('out', oa.value);
+}
+function saveOutput() {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([document.getElementById('outputArea').value], {type:'text/plain'}));
+  a.href = url; a.download = 'kyber-output.txt'; a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function loadFile()  { document.getElementById('fileInput').click(); }
+function handleFile(input) {
+  const f = input.files[0]; if (!f) return;
+  if (f.size > MAX_INPUT) { setStatus('File too large (' + (f.size/1024/1024).toFixed(1) + ' MB). Max 10 MB.', 'err'); input.value = ''; return; }
+  const r = new FileReader();
+  r.onload = e => { document.getElementById('inputArea').value = e.target.result; onInput(); setStatus('Loaded: ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)', 'ok'); };
+  r.readAsText(f); input.value = '';
+}
+
+function updCount(which, val) {
+  const bytes = new TextEncoder().encode(val || '').length;
+  const id = which === 'in' ? 'inCount' : 'outCount';
+  document.getElementById(id).textContent = bytes >= 1024 ? (bytes/1024).toFixed(1) + ' KB' : bytes + ' B';
+}
+
+// =========================================================================
+//  RECIPE IMPORT / EXPORT
+// =========================================================================
+function exportRecipe() {
+  const data = recipe.map(r => ({op: r.name, args: r.args}));
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+  a.href = url; a.download = 'kyber-recipe.json'; a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus('Recipe exported', 'ok');
+}
+
+function openImport()  { document.getElementById('importModal').classList.add('open'); }
+function closeImport() { document.getElementById('importModal').classList.remove('open'); document.getElementById('importText').value = ''; }
+
+function doImport() {
+  try {
+    const data = JSON.parse(document.getElementById('importText').value);
+    if (!Array.isArray(data)) throw new Error('Expected a JSON array');
+    const newRecipe = [];
+    for (const item of data) {
+      let op = null, cat = null;
+      for (const [c, ops] of Object.entries(OPS)) { if (ops[item.op]) { op = ops[item.op]; cat = c; break; } }
+      if (!op) throw new Error('Unknown operation: ' + item.op);
+      const id = ++ridSeq;
+      const args = Object.fromEntries(op.args.map(a => [a.name, a.default ?? '']));
+      Object.assign(args, item.args || {});
+      newRecipe.push({ id, cat, name: item.op, op, args });
+    }
+    recipe = newRecipe;
+    renderRecipe(); closeImport();
+    setStatus('Imported ' + recipe.length + ' operation' + (recipe.length!==1?'s':''), 'ok');
+  } catch(e) { setStatus('Import failed: ' + e.message, 'err'); }
+}
+
+// =========================================================================
+//  UTILS & SECURITY
+// =========================================================================
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function setStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg; el.className = 's-' + (type || 'ok');
+}
+
+// Debounce — prevents auto-run from freezing on rapid input
+let _dTimer;
+function debounce(fn, ms) { clearTimeout(_dTimer); _dTimer = setTimeout(fn, ms); }
+
+// Safe JSON parse — strips __proto__ / constructor pollution
+function safeJSON(s) {
+  return JSON.parse(s, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+}
+
+// Safe RegExp — rejects dangerously long or nested-quantifier patterns
+function safeRE(pattern, flags) {
+  if (pattern.length > 1000) throw new Error('Regex pattern too long (max 1000 chars)');
+  if (/([+*?}])\s*\)\s*[+*?{]/.test(pattern) || /(\*|\+|\{)\s*\??\s*(\*|\+|\{)/.test(pattern))
+    throw new Error('Nested quantifiers detected — potential catastrophic backtracking');
+  return new RegExp(pattern, flags);
+}
+
+// Max input size constant
+const MAX_INPUT = 10 * 1024 * 1024; // 10 MB
+
+// =========================================================================
+//  KEYBOARD SHORTCUTS
+// =========================================================================
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runRecipe(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f')     { e.preventDefault(); document.getElementById('searchInput').focus(); }
+  if (e.key === 'Escape') { closeCTF(); closeImport(); closeSettings(); }
+});
+
+// =========================================================================
+//  INIT
+// =========================================================================
+loadSettings();
+applySettings();
+renderOps();
+renderRecipe();
+// On mobile, show ops panel by default
+if (window.innerWidth <= 768) showMobilePanel('ops');
+</script>
+</body>
+</html>
